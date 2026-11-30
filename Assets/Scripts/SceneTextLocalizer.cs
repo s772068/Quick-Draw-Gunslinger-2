@@ -40,6 +40,51 @@ public static class SceneTextLocalizer
         if (t.name == "Hint")
             return null;
 
+        if (HasAncestor(t, "RunShopModal"))
+        {
+            return t.name switch
+            {
+                "Title" => "shop_title",
+                "BalanceText (1)" => "shop_purchase_note",
+                "Label" => t.parent?.name switch
+                {
+                    "Exit" => "return_to_menu",
+                    "Map" => "return_to_map",
+                    "NextCity" => "next_town",
+                    _ => null
+                },
+                "Name" => t.parent?.name switch
+                {
+                    "Armor" => "shop_armor",
+                    "Gun1" => "shop_worn_colt",
+                    "Gun1Upgrade" => "shop_upgrade_worn_colt",
+                    "Gun2" => "shop_gunslingers_colt",
+                    "Gun2Upgrade" => "shop_upgrade_gunslingers_colt",
+                    _ => null
+                },
+                _ => null
+            };
+        }
+
+        if (HasAncestor(t, "RunResultModal"))
+        {
+            bool confirmingAbort = HasAncestor(t, "MiddleLineIfAbort");
+            return t.name switch
+            {
+                "FinalText" => confirmingAbort ? "current_net_worth" : "final_net_worth",
+                "Are you sure" => "end_current_run",
+                "Placeholder" when t.parent?.name == "InputNickname" => LocalizationTables.Keys.NicknamePlaceholder,
+                "Label" => t.parent?.name switch
+                {
+                    "Continue Run" => LocalizationTables.Keys.Continue,
+                    "Exit" => confirmingAbort ? "confirm_abort" : "return_to_menu",
+                    "Submit" => LocalizationTables.Keys.SubmitScore,
+                    _ => null
+                },
+                _ => null
+            };
+        }
+
         if (t.name == "Title" && HasAncestor(t, "PauseMenu"))
             return "pause";
         if (t.name == "PauseTitle" || t.name == "TitlePause")
@@ -54,7 +99,9 @@ public static class SceneTextLocalizer
         if (t.name == "Title" && HasAncestor(t, "WorldMap"))
             return LocalizationTables.Keys.Towns;
         if (t.name == "Title" && t.parent?.name == "Top panel" && HasAncestor(t, "World map"))
-            return "explored_towns";
+            return "gunslingers_trail";
+        if (t.name == "Your Networth" && t.parent?.name == "Balance badge")
+            return "your_net_worth";
 
         switch (t.name)
         {

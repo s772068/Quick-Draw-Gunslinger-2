@@ -1,4 +1,3 @@
-const CITY_BOARDS = ["drycreek", "deadwell", "ravenrock"];
 // ScoreSystem awards roundNumber * 100 / max(0.01, factTime), over rounds 1–5.
 const CITY_SCORE = { better: "higher", min: 0, max: 150000 };
 const BOARDS = {
@@ -8,7 +7,7 @@ const BOARDS = {
   drycreek: CITY_SCORE,
   deadwell: CITY_SCORE,
   ravenrock: CITY_SCORE,
-  richest: { better: "higher" },
+  richest: { better: "higher", min: 1, max: 3 * CITY_SCORE.max },
 };
 const YANDEX_TLDS = new Set([
   "az", "by", "co.il", "com", "com.am", "com.ge", "com.tr", "ee", "fr", "kz",
@@ -42,9 +41,6 @@ export default {
       }
 
       if (request.method === "POST" && parts.length === 3 && parts[2] === "score") {
-        if (board === "richest") {
-          return json({ ok: false, error: "read only" }, 405, cors);
-        }
         const body = await request.json().catch(() => null);
         const result = await submit(env.DB, board, body);
         return json({ ok: true, ...result }, 200, cors);
@@ -139,30 +135,11 @@ async function submit(db, board, body) {
   return { accepted: changed !== null, best: row.score, rank };
 }
 
-function boardRows(board) {
-  if (board !== "richest") {
-    return "SELECT player_id, name, score, updated_at FROM scores WHERE board = ?1";
-  }
-
-  const cities = CITY_BOARDS.map(id => `'${id}'`).join(", ");
-  return `
-    SELECT player_id, name, score, updated_at FROM (
-      SELECT player_id, name, updated_at,
-             SUM(score) OVER (PARTITION BY player_id) AS score,
-             ROW_NUMBER() OVER (
-               PARTITION BY player_id ORDER BY updated_at DESC, board ASC
-             ) AS latest
-      FROM scores WHERE board IN (${cities}) AND ?1 = 'richest'
-    )
-    WHERE latest = 1
-  `;
-}
-
 async function rankOf(db, board, playerId) {
   const row = await db.prepare(`
     WITH ranked AS (
       SELECT player_id, ROW_NUMBER() OVER (ORDER BY ${orderBy(board)}) AS rank
-      FROM (${boardRows(board)})
+      FROM scores WHERE board = ?1
     )
     SELECT rank FROM ranked WHERE player_id = ?2
   `).bind(board, playerId).first();
@@ -175,7 +152,7 @@ async function loadBoard(db, board, playerId) {
     WITH ranked AS (
       SELECT player_id, name, score,
              ROW_NUMBER() OVER (ORDER BY ${orderBy(board)}) AS rank
-      FROM (${boardRows(board)})
+      FROM scores WHERE board = ?1
     ),
     me AS (
       SELECT rank FROM ranked WHERE player_id = ?2

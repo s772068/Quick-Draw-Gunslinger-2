@@ -84,6 +84,32 @@ var YandexGamesLib = {
         }
     },
 
+    Qdg_QueryRunNickname: function (gameObjectPtr, methodPtr) {
+        var target = UTF8ToString(gameObjectPtr);
+        var method = UTF8ToString(methodPtr);
+        var send = function (name) { SendMessage(target, method, name || ""); };
+
+        Promise.resolve().then(function () {
+            if (window.ysdk && typeof window.ysdk.getPlayer === "function") {
+                return window.ysdk.getPlayer({ signed: false }).then(function (player) {
+                    if (player && typeof player.isAuthorized === "function" && player.isAuthorized()
+                        && typeof player.getName === "function")
+                        return player.getName();
+                    return "";
+                });
+            }
+
+            var sdk = window.CrazyGames && window.CrazyGames.SDK;
+            if (window.qdgCrazyGamesState && window.qdgCrazyGamesState.game &&
+                sdk && sdk.user && typeof sdk.user.getUser === "function") {
+                return sdk.user.getUser().then(function (user) {
+                    return user && user.username;
+                });
+            }
+            return "";
+        }).then(send).catch(function () { send(""); });
+    },
+
     YandexGames_QueryAuth: function (gameObjectPtr, methodPtr) {
         var go = UTF8ToString(gameObjectPtr);
         var method = UTF8ToString(methodPtr);

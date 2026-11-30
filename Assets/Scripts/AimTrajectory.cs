@@ -2,11 +2,18 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// GDD 1.1 crosshair path: Start(225°) → Second → Middle → Third → Start → …
+/// Crosshair path: Start → Second → Middle → Third → Start → …
 /// Constant speed so Middle is first reached at TimeToMiddle seconds from Pull.
 /// </summary>
 public static class AimTrajectory
 {
+    public enum WaypointSelection
+    {
+        OppositeQuadrants = 0,
+        LegacyQuadrants = 1,
+        ClockFace = 2
+    }
+
     public struct Path
     {
         public Vector2 Middle;
@@ -20,13 +27,15 @@ public static class AimTrajectory
         public float TotalLength;
     }
 
-    public static Path Build(RectTransform enemyBody, float radius, float timeToMiddle)
+    public static Path Build(RectTransform enemyBody, float radius, float timeToMiddle,
+        WaypointSelection waypointSelection)
     {
         Vector2 middle = MiddlePointLocal(enemyBody);
         float r = Mathf.Max(40f, radius);
-        Vector2 start = PointOnCircle(middle, r, 225f * Mathf.Deg2Rad);
+        float startAngle = waypointSelection == WaypointSelection.ClockFace ? ClockAngle(8) : 225f * Mathf.Deg2Rad;
+        Vector2 start = PointOnCircle(middle, r, startAngle);
 
-        PickSecondThird(middle, r, out Vector2 second, out Vector2 third);
+        PickSecondThird(middle, r, waypointSelection, out Vector2 second, out Vector2 third);
 
         var samples = new List<Vector2>(256);
         AppendArc(samples, start, second, r, middle);
@@ -102,8 +111,33 @@ public static class AimTrajectory
         return new Vector2(x, y);
     }
 
-    private static void PickSecondThird(Vector2 middle, float r, out Vector2 second, out Vector2 third)
+    private static void PickSecondThird(Vector2 middle, float r, WaypointSelection waypointSelection,
+        out Vector2 second, out Vector2 third)
     {
+        if (waypointSelection == WaypointSelection.ClockFace)
+        {
+            // -2 represents 10 o'clock, and 0 represents 12 o'clock.
+            float secondHour = Random.Range(-2f, 5f);
+            float thirdHour = secondHour + 6f + Random.Range(-1.5f, 1.5f);
+            second = PointOnCircle(middle, r, ClockAngle(secondHour));
+            third = PointOnCircle(middle, r, ClockAngle(thirdHour));
+            return;
+        }
+
+        if (waypointSelection == WaypointSelection.OppositeQuadrants)
+        {
+            // Keep both points inside their quadrants when Random.Range lands on an endpoint.
+            const float angleInset = 0.001f;
+            bool secondIsUpperRight = Random.Range(0, 2) == 0;
+            float secondMinAngle = secondIsUpperRight ? 0f : -90f;
+            float thirdMinAngle = secondMinAngle + 180f;
+            float secondAngle = secondMinAngle + Random.Range(angleInset, 90f - angleInset);
+            float thirdAngle = thirdMinAngle + Random.Range(angleInset, 90f - angleInset);
+            second = PointOnCircle(middle, r, secondAngle * Mathf.Deg2Rad);
+            third = PointOnCircle(middle, r, thirdAngle * Mathf.Deg2Rad);
+            return;
+        }
+
         // Allowed quadrants: TL (90-180), TR (0-90), BR (270-360). Not BL (180-270).
         int qA = Random.Range(0, 3);
         int qB = (qA + 1 + Random.Range(0, 2)) % 3;
@@ -121,6 +155,8 @@ public static class AimTrajectory
             default: return Random.Range(0f, 90f) * Mathf.Deg2Rad;
         }
     }
+
+    private static float ClockAngle(float hour) => (90f - hour * 30f) * Mathf.Deg2Rad;
 
     private static Vector2 PointOnCircle(Vector2 c, float r, float rad)
     {

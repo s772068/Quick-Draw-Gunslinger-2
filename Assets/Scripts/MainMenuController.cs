@@ -384,7 +384,7 @@ public class MainMenuController : MonoBehaviour
             canvasGroup.alpha = unlocked ? 1f : 0.45f;
         }
 
-        string netWorth = "$" + CityProgress.RichestSum();
+        string netWorth = "$" + CityProgress.BestRun;
         SetTmp(panel, "RichestBlock/RichestValue", netWorth);
         SetTmp(panel, "Richest_Row/Stars/PlayerBestValue", netWorth);
         SetTmp(panel, "Richest_Row/ServerBest/PlayerBestValue", "$" + GetCachedBest(HttpLeaderboards.RichestBoard));
@@ -525,7 +525,7 @@ public class MainMenuController : MonoBehaviour
 
         if (money)
         {
-            playerText.text = FormatPlayerResult(board, "$" + CityProgress.RichestSum());
+            playerText.text = FormatPlayerResult(board, "$" + CityProgress.BestRun);
             return;
         }
 
@@ -570,9 +570,12 @@ public class MainMenuController : MonoBehaviour
 
     internal static void StartCity(int cityIndex, string gameSceneName)
     {
-        if (cityIndex < 0 || cityIndex >= 3 || !CityProgress.IsUnlocked(cityIndex))
+        bool run = WorldRun.Current == WorldRun.Stage.Map;
+        if (cityIndex < 0 || cityIndex >= 3 || (run ? cityIndex != WorldRun.City : !CityProgress.IsUnlocked(cityIndex)))
             return;
 
+        if (run)
+            WorldRun.Current = WorldRun.Stage.Duel;
         TrainingSession.CancelPending();
         PlayerPrefs.SetInt(SelectedCityPrefsKey, cityIndex);
         PlayerPrefs.Save();
@@ -588,8 +591,8 @@ public class MainMenuController : MonoBehaviour
             return;
 
         int count = StarsNetWorth.Instance != null
-            ? StarsNetWorth.Instance.StarsForTotal(CityProgress.RichestSum())
-            : StarThresholds.Count(CityProgress.RichestSum(), 100, 200, 300);
+            ? StarsNetWorth.Instance.StarsForTotal(CityProgress.BestRun)
+            : StarThresholds.Count(CityProgress.BestRun, 100, 200, 300);
         string value = FormatStars(count);
         var text = stars.GetComponent<TMP_Text>();
         if (text != null)

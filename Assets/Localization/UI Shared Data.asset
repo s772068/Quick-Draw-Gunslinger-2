@@ -379,6 +379,114 @@ MonoBehaviour:
     m_Key: enemy_reaction_time
     m_Metadata:
       m_Items: []
+  - m_Id: 17720766727446583
+    m_Key: map_help_route
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17720766727446584
+    m_Key: map_help_earnings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17720766727446585
+    m_Key: map_help_leaderboard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17720766727446586
+    m_Key: map_help_play
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17720766727446587
+    m_Key: shop_help_balance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17720766727446588
+    m_Key: gunslingers_trail
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17720766727446589
+    m_Key: your_net_worth
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17720766727446590
+    m_Key: shop_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17720766727446591
+    m_Key: shop_purchase_note
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17720766727446592
+    m_Key: shop_net_worth
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17720766727446593
+    m_Key: shop_armor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17720766727446594
+    m_Key: shop_worn_colt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17720766727446595
+    m_Key: shop_upgrade_worn_colt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17720766727446596
+    m_Key: shop_gunslingers_colt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17720766727446597
+    m_Key: shop_upgrade_gunslingers_colt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17720766727446598
+    m_Key: return_to_menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17720766727446599
+    m_Key: return_to_map
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17720766727446600
+    m_Key: next_town
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17720766727446601
+    m_Key: current_net_worth
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17720766727446602
+    m_Key: final_net_worth
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17720766727446603
+    m_Key: end_current_run
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17720766727446604
+    m_Key: confirm_abort
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17720766727446605
+    m_Key: run_result
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17720766727446606
+    m_Key: run_defeat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17720766727446607
+    m_Key: secured
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17720766727446608
+    m_Key: armor_absorbed_hit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17720766727446610
+    m_Key: city_training
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

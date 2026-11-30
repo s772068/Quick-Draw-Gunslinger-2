@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// <summary>
-/// Local progression: unlocks, per-city best $, stars, richest sum, fastest hand.
+/// Local progression: unlocks, city records, best completed run, stars and fastest hand.
 /// </summary>
 public static class CityProgress
 {
@@ -47,12 +47,15 @@ public static class CityProgress
         return v;
     }
 
-    public static int RichestSum()
+    private const string RichestKey = ProgressPrefix + "BestRun";
+
+    public static int BestRun => PlayerPrefs.GetInt(RichestKey, 0);
+
+    public static void RecordRun(int netWorth)
     {
-        int sum = 0;
-        for (int i = 0; i < 3; i++)
-            sum += GetBestDollars(i);
-        return sum;
+        if (netWorth > BestRun)
+            PlayerPrefs.SetInt(RichestKey, netWorth);
+        PlayerPrefs.Save();
     }
 
     public static void CommitCityClear(int cityIndex, int totalDollars, int stars, float bestFactTimeSeconds)
@@ -76,6 +79,98 @@ public static class CityProgress
 #if !UNITY_EDITOR
         HttpLeaderboards.QueueCityClear(cityIndex);
 #endif
+    }
+}
+
+internal static class WorldRun
+{
+    internal enum Stage { Menu, Map, Duel, Shop, Result }
+    internal enum Item { BaseUpgrade, NewGun, NewUpgrade, Armor }
+
+    internal const int LastCity = 2;
+    internal static Stage Current { get; set; }
+    internal static int City { get; private set; }
+    internal static int SecuredCities { get; private set; }
+    internal static bool CanReopenShop => Current == Stage.Map && SecuredCities > 0 && City == SecuredCities;
+    internal static int NetWorth { get; private set; }
+    internal static bool Defeated { get; private set; }
+    private static bool _baseUpgrade, _newGun, _newUpgrade, _armor;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void Reset() => Current = Stage.Menu;
+
+    internal static void Begin()
+    {
+        City = SecuredCities = NetWorth = 0;
+        _baseUpgrade = _newGun = _newUpgrade = _armor = false;
+        Defeated = false;
+        Current = Stage.Map;
+    }
+
+    internal static void CompleteCity(int dollars)
+    {
+        NetWorth += dollars;
+        SecuredCities = City + 1;
+        if (City == LastCity)
+            Finish();
+        else
+        {
+            City++;
+            Current = Stage.Shop;
+        }
+    }
+
+    internal static void Finish(bool defeated = false)
+    {
+        Defeated = defeated;
+        Current = Stage.Result;
+        CityProgress.RecordRun(NetWorth);
+    }
+
+    internal static bool HasItem(Item item) => item switch
+    {
+        Item.BaseUpgrade => _baseUpgrade,
+        Item.NewGun => _newGun,
+        Item.NewUpgrade => _newUpgrade,
+        Item.Armor => _armor,
+        _ => false
+    };
+
+    internal static int Price(Item item) => item switch
+    {
+        Item.Armor => 300,
+        Item.BaseUpgrade => 600,
+        Item.NewGun => 1500,
+        Item.NewUpgrade => 750,
+        _ => 0
+    };
+
+    internal static bool CanBuy(Item item) => Current == Stage.Shop && Price(item) > 0 && NetWorth >= Price(item) &&
+        !HasItem(item) && (item != Item.BaseUpgrade || !_newGun) && (item != Item.NewUpgrade || _newGun);
+
+    internal static void Buy(Item item)
+    {
+        if (!CanBuy(item))
+            return;
+        NetWorth -= Price(item);
+        switch (item)
+        {
+            case Item.BaseUpgrade: _baseUpgrade = true; break;
+            case Item.NewGun: _newGun = true; break;
+            case Item.NewUpgrade: _newUpgrade = true; break;
+            case Item.Armor: _armor = true; break;
+        }
+    }
+
+    internal static bool HasArmorCharge => Current == Stage.Duel && _armor;
+
+    internal static bool TryAbsorbHit()
+    {
+        if (!HasArmorCharge)
+            return false;
+
+        _armor = false;
+        return true;
     }
 }
 

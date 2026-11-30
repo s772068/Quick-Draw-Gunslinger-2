@@ -11,9 +11,9 @@ public static class Gdd092CrazyGamesSetup
     {
         PlayerSettings.WebGL.template = "PROJECT:QDG2_CG";
         PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Brotli;
-        PlayerSettings.WebGL.decompressionFallback = true;
+        PlayerSettings.WebGL.decompressionFallback = false;
         PlayerSettings.WebGL.dataCaching = true;
-        Debug.Log("GDD 0.92 CG setup: template QDG2_CG, Brotli compression.");
+        Debug.Log("CrazyGames WebGL: template QDG2_CG, Brotli, decompression fallback off.");
     }
 
     [MenuItem("QDG2/WebGL Platform/Yandex Games")]

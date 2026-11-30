@@ -19,6 +19,7 @@ public partial class RoundController
     private AimTrajectory.Path _aimPath;
     private bool _aimPathReady;
     private float _aimDistance;
+    private float _aimShakeTime;
     private RoundDefinition _activeRound;
     private LevelDefinition _activeLevel;
     private Image _backgroundImage;
@@ -530,9 +531,12 @@ public partial class RoundController
 
     private float CurrentAimRadius()
     {
-        if (Gun != null)
-            return Mathf.Max(40f, Gun.aimRadius);
-        return 300f;
+        GunDefinition activeGun = Gun;
+        WorldRun.Item upgrade = activeGun == gunslingersColt
+            ? WorldRun.Item.NewUpgrade
+            : WorldRun.Item.BaseUpgrade;
+        float scale = !IsTraining && WorldRun.HasItem(upgrade) ? 0.9f : 1f;
+        return Mathf.Max(40f, (activeGun != null ? activeGun.aimRadius : 300f) * scale);
     }
 
     private void StartGdd10AimLoop()
@@ -550,9 +554,10 @@ public partial class RoundController
         _roundTimeToMiddle = FormatSeconds(timeToMiddle);
         if (TimingDebugActive)
             TimingDebugEvent("TimeToMiddle: " + _roundTimeToMiddle + " с");
-        _aimPath = AimTrajectory.Build(enemyBody, CurrentAimRadius(), timeToMiddle);
+        _aimPath = AimTrajectory.Build(enemyBody, CurrentAimRadius(), timeToMiddle, waypointSelection);
         _aimPathReady = true;
         _aimDistance = 0f;
+        _aimShakeTime = Time.time;
         RefreshAimDebug();
         if (crossfire != null)
         {
@@ -583,6 +588,7 @@ public partial class RoundController
 
             float prevDistance = _aimDistance;
             _aimDistance += _aimPath.Speed * Time.deltaTime;
+            _aimShakeTime += Time.deltaTime;
             if (CrossedMiddle(prevDistance, _aimDistance))
             {
                 LogMiddleCrossed();
@@ -606,9 +612,8 @@ public partial class RoundController
             Vector2 localOnEnemy = AimTrajectory.SampleAtDistance(_aimPath, _aimDistance);
 
             // Shake perpendicular to travel.
-            float fade = 1f;
-            float shake = Mathf.Sin(Time.time * crossfireShakeFrequency * Mathf.PI * 2f)
-                          * crossfireShakeIntensity * fade;
+            float shake = Mathf.Sin(_aimShakeTime * crossfireShakeFrequency * Mathf.PI * 2f)
+                          * crossfireShakeIntensity;
             Vector2 tangent = AimTrajectory.SampleAtDistance(_aimPath, _aimDistance + 4f) - localOnEnemy;
             Vector2 perp = tangent.sqrMagnitude > 0.0001f
                 ? new Vector2(-tangent.y, tangent.x).normalized
@@ -671,6 +676,8 @@ public partial class RoundController
         string enemy = _activeRound != null ? _activeRound.LocalizedEnemyName : LocalizationTables.Get("enemy");
         SetChildText(roundLosePanel, "TitleLine/WinLoseTitle", LocalizationTables.Format("enemy_defeated_you", enemy));
         SetChildText(roundLosePanel, "StarsLine/ResultText", LocalizationTables.Format("you_lost", _cityRun.RunDollars));
+        SetChildActive(roundLosePanel, "ControlBtns/RetryBtn", WorldRun.Current != WorldRun.Stage.Duel);
+        SetChildActive(roundLosePanel, "Retry", WorldRun.Current != WorldRun.Stage.Duel);
         _cityRun.Clear();
         SetPanelActive(roundLosePanel, true);
         if (roundLosePanel != null)
@@ -693,6 +700,13 @@ public partial class RoundController
         float best = _cityRun.BestFactTime < float.MaxValue ? _cityRun.BestFactTime : _cityRun.LastFactTime;
         bool isNew = _cityRun.RunDollars > CityProgress.GetBestDollars(_cityRun.CityIndex);
         CityProgress.CommitCityClear(_cityRun.CityIndex, _cityRun.RunDollars, stars, best);
+
+        if (WorldRun.Current == WorldRun.Stage.Duel)
+        {
+            WorldRun.CompleteCity(_cityRun.RunDollars);
+            OnPauseExitClicked();
+            return;
+        }
 
         SetPanelActive(levelCompletePanel, true);
         if (levelCompletePanel != null)

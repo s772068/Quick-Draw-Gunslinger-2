@@ -25,14 +25,15 @@ public class LevelSystem : MonoBehaviour
         // Minimal runtime fallback until editor setup creates the full hierarchy with art.
         var list = new System.Collections.Generic.List<LevelDefinition>();
         list.Add(BootstrapLevel("DryCreek", "drycreek", "Dry Creek", "Сухой Ручей"));
-        list.Add(BootstrapLevel("DeadWell", "deadwell", "Dead Well", "Мёртвый Колодец"));
-        list.Add(BootstrapLevel("RavenRock", "ravenrock", "Raven Rock", "Воронья Скала"));
+        list.Add(BootstrapLevel("DeadWell", "deadwell", "Dead Well", "Мёртвый Колодец", 2.4f, 3));
+        list.Add(BootstrapLevel("RavenRock", "ravenrock", "Raven Rock", "Воронья Скала", 1.5f, 3));
         levels = list.ToArray();
         if (ScoreSystem.Instance == null && GetComponent<ScoreSystem>() == null)
             gameObject.AddComponent<ScoreSystem>();
     }
 
-    private LevelDefinition BootstrapLevel(string goName, string id, string en, string ru)
+    private LevelDefinition BootstrapLevel(
+        string goName, string id, string en, string ru, float firstReactionTime = 2.6f, int firstOpeningMisses = 0)
     {
         var go = new GameObject(goName);
         go.transform.SetParent(transform, false);
@@ -45,7 +46,7 @@ public class LevelSystem : MonoBehaviour
         string[] ids = { "bungler", "cowboy", "deputy", "sheriff", "gunslinger" };
         string[] enN = { "Bungler", "Cowboy", "Deputy", "Sheriff", "Gunslinger" };
         string[] ruN = { "Недотёпа", "Ковбой", "Помощник шерифа", "Шериф", "Стрелок" };
-        float[] ert = { 2.6f, 2.3f, 2.0f, 1.7f, 1.4f };
+        float[] ert = { firstReactionTime, 2.3f, 2.0f, 1.7f, 1.4f };
         var rounds = new RoundDefinition[5];
         for (int i = 0; i < 5; i++)
         {
@@ -59,6 +60,7 @@ public class LevelSystem : MonoBehaviour
             round.enemyMissChance = 0.35f - i * 0.05f;
             rounds[i] = round;
         }
+        rounds[0].guaranteedOpeningMisses = firstOpeningMisses;
         level.rounds = rounds;
         return level;
     }

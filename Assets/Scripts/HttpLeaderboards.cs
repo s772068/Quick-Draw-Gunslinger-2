@@ -9,7 +9,7 @@ using UnityEngine.Networking;
 /// </summary>
 public class HttpLeaderboards : MonoBehaviour
 {
-    public const string SureBoard = "richest";
+    public const string SureBoard = "sure";
     public const string RichestBoard = "richest";
     public const string FastestBoard = "fastest";
     public const string SteadyBoard = "steady";
@@ -37,7 +37,7 @@ public class HttpLeaderboards : MonoBehaviour
     };
     private static readonly string[] PendingBoards =
     {
-        CityBoards[0], CityBoards[1], CityBoards[2], FastestBoard
+        CityBoards[0], CityBoards[1], CityBoards[2], FastestBoard, RichestBoard
     };
     private bool _flushing;
 
@@ -51,6 +51,17 @@ public class HttpLeaderboards : MonoBehaviour
     {
         if (PlayerPrefs.GetInt(ConfirmedKey(board), -1) != score)
             PlayerPrefs.SetInt(PendingKey(board), score);
+    }
+
+    public static void QueueRun(int score)
+    {
+        if (!SupportsScoreSubmission || score <= 0 ||
+            score <= PlayerPrefs.GetInt(ConfirmedKey(RichestBoard)) ||
+            score <= PlayerPrefs.GetInt(PendingKey(RichestBoard)))
+            return;
+
+        QueueRecord(RichestBoard, score);
+        PlayerPrefs.Save();
     }
 
     public static void QueueCityClear(int cityIndex)
@@ -118,8 +129,6 @@ public class HttpLeaderboards : MonoBehaviour
                 PlayerPrefs.DeleteKey(key);
             PlayerPrefs.Save();
             LeaderboardCache.Refresh(board);
-            if (board != FastestBoard)
-                LeaderboardCache.Refresh(RichestBoard);
             DeliveryCompleted?.Invoke(board, true);
         }
         _flushing = false;

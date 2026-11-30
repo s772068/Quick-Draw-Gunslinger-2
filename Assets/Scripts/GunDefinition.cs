@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// <summary>
-/// Player crosshair movement for one gun. Lives on a child of the Guns root.
+/// Inspector settings for one gun. Lives on a child of the Guns root.
 /// </summary>
 public class GunDefinition : MonoBehaviour
 {
@@ -12,21 +12,12 @@ public class GunDefinition : MonoBehaviour
     [Tooltip("Random time from Pull until the crosshair first reaches MiddlePoint. X = min, Y = max.")]
     public Vector2 timeToMiddleRange = new Vector2(2f, 3f);
 
-    [Tooltip("Seconds for the crosshair to travel from start to the enemy on first aim.")]
-    public float aimDuration = 1f;
-
-    [Tooltip("Seconds for the crosshair to travel after a player miss re-pull.")]
-    public float aimAfterMissDuration = 0.5f;
-
     [Header("Crossfire shake")]
     [Tooltip("How far the crosshair wobbles sideways from the path (UI units).")]
     public float crossfireShakeIntensity = 50f;
 
     [Tooltip("How many full side-to-side cycles per second.")]
     public float crossfireShakeFrequency = 3f;
-
-    [Tooltip("0 = shake stays full strength until the end. 1 = shake fades to ~0 by the time the crosshair reaches the target.")]
-    [Range(0f, 1f)] public float crossfireShakeFadeByEnd = 0.35f;
 
     [Header("Miss bounce")]
     [Tooltip("How far the crosshair bounces up on a player miss (UI units).")]
@@ -37,4 +28,14 @@ public class GunDefinition : MonoBehaviour
 
     [Tooltip("Duration returning from the miss bounce to the path (seconds).")]
     public float missToMidDuration = 0.25f;
+
+    [Header("First-person presentation")]
+    public Sprite extendedSprite;
+    public float gunShakeAmount = 6f;
+    public float gunShakeDuration = 0.18f;
+    public float gunRecoilAmount = 28f;
+    public float gunRecoilDuration = 0.2f;
+    public AudioClip drawSound;
+    public AudioClip pullSound;
+    public AudioClip fireSound;
 }

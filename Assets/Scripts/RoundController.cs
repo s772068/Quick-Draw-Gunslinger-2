@@ -41,7 +41,10 @@ public partial class RoundController : MonoBehaviour
     [SerializeField] private RectTransform playerGunRect;
     [SerializeField] private RectTransform gunDirection;
     [SerializeField] private Image gunImage;
-    [SerializeField] private Sprite playerGunExtendedSprite;
+    [SerializeField] private Image verticalArmorIcon;
+    [SerializeField] private Image horizontalArmorIcon;
+    [SerializeField] private Sprite armorActiveSprite;
+    [SerializeField] private Sprite armorInactiveSprite;
     [SerializeField] private Image aimDimOverlay;
     [SerializeField] [Range(0f, 1f)] private float opaqueAlphaThreshold = 0.1f;
 
@@ -90,6 +93,7 @@ public partial class RoundController : MonoBehaviour
 
     [Header("Gun")]
     [SerializeField] private GunDefinition gun;
+    [SerializeField] private GunDefinition gunslingersColt;
     [SerializeField] private GunDefinition trainingGun;
 
     [Header("Balance / Timing")]
@@ -110,30 +114,30 @@ public partial class RoundController : MonoBehaviour
     [Tooltip("Chance the enemy misses on a shot (0–1).")]
     [SerializeField] [Range(0f, 1f)] private float enemyMissChance = 0.25f;
 
+    [Header("Aim Path")]
+    [Tooltip("Opposite Quadrants puts Second on the right and Third in the opposite quadrant. " +
+        "Legacy Quadrants excludes lower-left. Clock Face starts at 8, picks Second anywhere from 10 to 5 clockwise, " +
+        "and picks Third in a three-hour arc centered opposite Second.")]
+    [SerializeField] private AimTrajectory.WaypointSelection waypointSelection = AimTrajectory.WaypointSelection.OppositeQuadrants;
+
     [Header("Aim Feel")]
     [SerializeField] private Color aimDimColor = new Color(0f, 0f, 0f, 0.45f);
     [Tooltip("Clear radius inside the crosshair stays at full brightness (UI units). 0 = auto from Crossfire size.")]
     [SerializeField] private float aimDimHoleRadius = 0f;
     [Tooltip("Soft edge of the bright hole (UI units).")]
     [SerializeField] private float aimDimHoleSoftness = 18f;
-    [SerializeField] private float gunShakeAmount = 6f;
-    [SerializeField] private float gunShakeDuration = 0.18f;
-    [SerializeField] private float gunRecoilAmount = 28f;
-    [SerializeField] private float gunRecoilDuration = 0.2f;
 
     [Header("Audio")]
     [SerializeField] private AudioSource audioSource;
     [SerializeField] private AudioClip buttonClick;
     [SerializeField] private AudioClip sfxEagle;
     [SerializeField] private AudioClip sfxBell;
-    [SerializeField] private AudioClip sfxDraw;
-    [SerializeField] private AudioClip sfxGunPull;
-    [SerializeField] private AudioClip sfxPlayerShot;
     [SerializeField] private AudioClip sfxEnemyShot;
     [SerializeField] private AudioClip sfxEnemyDie;
     [SerializeField] private AudioClip sfxPlayerHit;
     [SerializeField] private AudioClip sfxMissPlayer;
     [SerializeField] private AudioClip sfxMissEnemy;
+    [SerializeField] private AudioClip sfxArmorHit;
 
     private enum Phase
     {
@@ -192,18 +196,9 @@ public partial class RoundController : MonoBehaviour
     private static readonly Color DisabledTint = new Color(0.75f, 0.75f, 0.75f, 0.6f);
     private static readonly Color ActiveTint = Color.white;
 
-    private GunDefinition Gun
-    {
-        get
-        {
-            if (IsTraining && trainingGun != null)
-                return trainingGun;
-
-            if (gun == null)
-                gun = FindFirstObjectByType<GunDefinition>();
-            return gun;
-        }
-    }
+    private GunDefinition Gun => IsTraining
+        ? (trainingGun != null ? trainingGun : gun)
+        : (gunslingersColt != null && WorldRun.HasItem(WorldRun.Item.NewGun) ? gunslingersColt : gun);
 
     private Vector2 bellDelayRange =>
         _activeLevel != null ? _activeLevel.bellDelayRange : new Vector2(0.8f, 1.4f);
@@ -213,7 +208,6 @@ public partial class RoundController : MonoBehaviour
 
     private float crossfireShakeIntensity => Gun != null ? Gun.crossfireShakeIntensity : 50f;
     private float crossfireShakeFrequency => Gun != null ? Gun.crossfireShakeFrequency : 3f;
-    private float crossfireShakeFadeByEnd => Gun != null ? Gun.crossfireShakeFadeByEnd : 0.35f;
     private float missBounceUp => Gun != null ? Gun.missBounceUp : 40f;
     private float missBounceDuration => Gun != null ? Gun.missBounceDuration : 0.12f;
     private float missToMidDuration => Gun != null ? Gun.missToMidDuration : 0.25f;
@@ -251,9 +245,6 @@ public partial class RoundController : MonoBehaviour
         if (audioSource == null)
             audioSource = gameObject.AddComponent<AudioSource>();
         audioSource.playOnAwake = false;
-        PreloadAudioClips();
-
-        ApplyGunArt();
         EnsureAimDimOverlay();
         EnsurePauseMenu();
         EnsureOrientationControls();
@@ -270,6 +261,9 @@ public partial class RoundController : MonoBehaviour
         BindGdd08Ui();
         BindGdd10();
         BindGdd12Training();
+        ApplyGunArt();
+        RefreshArmorIcons();
+        PreloadAudioClips();
         CaptureDuelLayout();
         PlatformGameplay.Stop();
         EnterWaitingToStart();
@@ -683,9 +677,13 @@ public partial class RoundController : MonoBehaviour
 
     private void ApplyGunArt()
     {
-        if (gunImage == null || playerGunExtendedSprite == null)
+        GunDefinition activeGun = Gun;
+        if (gunImage == null || activeGun == null)
             return;
-        gunImage.sprite = playerGunExtendedSprite;
+
+        Sprite sprite = activeGun.extendedSprite;
+        if (sprite != null)
+            gunImage.sprite = sprite;
     }
 
     private void ApplyHintVisibility()
@@ -1187,7 +1185,7 @@ public partial class RoundController : MonoBehaviour
         }
         _phase = Phase.Drawn;
         SetVisible(playerGun, true);
-        PlaySfx(sfxDraw);
+        PlaySfx(Gun?.drawSound);
         LogBellToDraw();
     }
 
@@ -1209,7 +1207,7 @@ public partial class RoundController : MonoBehaviour
             SetAimDim(true);
             if (_gunAim != null)
                 _gunAim.SetAiming(true);
-            PlaySfx(sfxGunPull);
+            PlaySfx(Gun?.pullSound);
             if (IsTraining && _trainingSilent)
                 _trainingFrozen = false;
             PlayGunShake();
@@ -1218,14 +1216,14 @@ public partial class RoundController : MonoBehaviour
             return;
         }
 
-        if (_phase == Phase.MissRecovery && _waitingForRepull)
+        if (_phase == Phase.MissRecovery && _waitingForRepull && !_repullRequested)
         {
             _repullRequested = true;
             SetActionState(_pullActions, ActionVisualState.Pressed);
             SetActionState(_fireActions, ActionVisualState.Active);
             SetIndicatorVisual(pullButton, ActionVisualState.Pressed);
             SetIndicatorVisual(fireButton, ActionVisualState.Active);
-            PlaySfx(sfxGunPull);
+            PlaySfx(Gun?.pullSound);
             PlayGunShake();
         }
     }
@@ -1240,7 +1238,7 @@ public partial class RoundController : MonoBehaviour
 
         NoteCrossfireOverHitbox();
         ShowGunFlash();
-        PlaySfx(sfxPlayerShot);
+        PlaySfx(Gun?.fireSound);
         PlayGunRecoil();
         SetActionState(_fireActions, ActionVisualState.Pressed);
         SetIndicatorVisual(fireButton, ActionVisualState.Pressed);
@@ -1302,6 +1300,11 @@ public partial class RoundController : MonoBehaviour
 
     private void OnPauseExitClicked()
     {
+        if (!IsTraining && WorldRun.Current == WorldRun.Stage.Duel)
+        {
+            _cityRun.Clear();
+            WorldRun.Finish(_outcome is RoundOutcome.EnemyWin or RoundOutcome.FalseStart);
+        }
         WorldMapPreview.OpenMapOnLoad = !IsTraining;
         NotifyTrainingLeftToMenu();
         Time.timeScale = YandexGamesSdk.PlatformPaused ? 0f : 1f;
@@ -1545,114 +1548,43 @@ public partial class RoundController : MonoBehaviour
         if (crossfire == null)
             yield break;
 
-        Vector3 current = crossfire.localPosition;
-        Vector3 bounce = current + Vector3.up * missBounceUp;
-        Vector3 mid = _aimPathReady
-            ? (Vector3)AimTrajectory.ClampToAllowedCircle(_aimPath, (Vector2)current)
-            : current;
-
+        Vector3 shotPosition = crossfire.localPosition;
+        Vector3 bounce = ClampMissBounce(shotPosition + Vector3.up * missBounceUp);
         float elapsed = 0f;
         float bounceDur = Mathf.Max(0.01f, missBounceDuration);
-        while (elapsed < bounceDur)
+        float returnDur = Mathf.Max(0.01f, missToMidDuration);
+        while (elapsed < bounceDur + returnDur && !_repullRequested)
         {
-            if (_repullRequested)
-            {
-                _waitingForRepull = false;
-                _phase = Phase.AimedAfterMiss;
-                _crossfireRoutine = null;
-                StartGdd10AimLoop();
-                yield break;
-            }
-
             elapsed += Time.deltaTime;
-            float t = Mathf.Clamp01(elapsed / bounceDur);
-            Vector3 p = Vector3.Lerp(current, bounce, t);
-            if (_aimPathReady)
-                p = AimTrajectory.ClampToAllowedCircle(_aimPath, p);
-            SetCrossfireLocalPosition(p);
+            Vector3 position = elapsed < bounceDur
+                ? Vector3.Lerp(shotPosition, bounce, elapsed / bounceDur)
+                : Vector3.Lerp(bounce, shotPosition, (elapsed - bounceDur) / returnDur);
+            SetCrossfireLocalPosition(position);
             yield return null;
         }
 
-        elapsed = 0f;
-        float toMidDur = Mathf.Max(0.01f, missToMidDuration);
-        Vector3 fromBounce = bounce;
-        while (elapsed < toMidDur)
-        {
-            if (_repullRequested)
-            {
-                _waitingForRepull = false;
-                _phase = Phase.AimedAfterMiss;
-                _crossfireRoutine = null;
-                StartGdd10AimLoop();
-                yield break;
-            }
-
-            elapsed += Time.deltaTime;
-            float t = Mathf.Clamp01(elapsed / toMidDur);
-            SetCrossfireLocalPosition(Vector3.Lerp(fromBounce, mid, t));
-            yield return null;
-        }
-
-        SetCrossfireLocalPosition(mid);
-
+        if (!_repullRequested)
+            SetCrossfireLocalPosition(shotPosition);
         while (!_repullRequested)
             yield return null;
 
         _waitingForRepull = false;
         _phase = Phase.AimedAfterMiss;
-        _crossfireRoutine = null;
-        StartGdd10AimLoop();
+        _crossfireRoutine = StartCoroutine(Gdd10AimLoopRoutine());
     }
 
-    private void StartAimMove(bool fromStart)
+    private Vector3 ClampMissBounce(Vector3 position)
     {
-        // GDD 1.0: trajectory loop replaces linear Start→Target aim.
-        NotePullTime();
-        _phase = Phase.Aimed;
-        StartGdd10AimLoop();
-    }
+        if (!_aimPathReady)
+            return position;
 
-    private IEnumerator AimMoveRoutine(Vector3 from, Vector3 to, float duration)
-    {
-        yield return AimFromTo(from, to, duration, withShake: true);
-        _crossfireRoutine = null;
-    }
-
-    private IEnumerator AimFromTo(Vector3 from, Vector3 to, float duration, bool withShake)
-    {
-        if (crossfire == null)
-            yield break;
-
-        float dur = Mathf.Max(0.01f, duration);
-        float elapsed = 0f;
-        SetCrossfireLocalPosition(from);
-
-        Vector3 delta = to - from;
-        Vector3 dir = delta.sqrMagnitude > 0.0001f ? delta.normalized : Vector3.right;
-        Vector3 perp = new Vector3(-dir.y, dir.x, 0f);
-
-        while (elapsed < dur)
-        {
-            if (_phase == Phase.Finished)
-                yield break;
-
-            elapsed += Time.deltaTime;
-            float t = Mathf.Clamp01(elapsed / dur);
-            Vector3 pos = Vector3.Lerp(from, to, t);
-            if (withShake)
-            {
-                float fade = 1f - t * crossfireShakeFadeByEnd;
-                float shake = Mathf.Sin(elapsed * crossfireShakeFrequency * Mathf.PI * 2f)
-                    * crossfireShakeIntensity
-                    * fade;
-                pos += perp * shake;
-            }
-
-            SetCrossfireLocalPosition(pos);
-            yield return null;
-        }
-
-        SetCrossfireLocalPosition(to);
+        Transform parent = crossfire.parent;
+        Vector3 world = parent != null ? parent.TransformPoint(position) : position;
+        Vector3 aimLocal = enemyBody != null ? enemyBody.InverseTransformPoint(world) : world;
+        Vector2 clamped = AimTrajectory.ClampToAllowedCircle(_aimPath, aimLocal);
+        aimLocal = new Vector3(clamped.x, clamped.y, aimLocal.z);
+        world = enemyBody != null ? enemyBody.TransformPoint(aimLocal) : aimLocal;
+        return parent != null ? parent.InverseTransformPoint(world) : world;
     }
 
     private IEnumerator EnemyShootLoop()
@@ -1662,18 +1594,24 @@ public partial class RoundController : MonoBehaviour
         WriteEnemyShotDelayDebug(delay);
         yield return new WaitForSeconds(delay);
 
-        while (_phase != Phase.Finished)
+        int openingMisses = _activeRound != null ? _activeRound.guaranteedOpeningMisses : 0;
+        for (int shotIndex = 0; _phase != Phase.Finished; shotIndex++)
         {
-            bool enemyMissed = Random.value < enemyMissChance;
+            bool enemyMissed = shotIndex < openingMisses || Random.value < enemyMissChance;
             ShowEnemyFiredArt();
             LogEnemyShot(enemyMissed);
             PlaySfx(sfxEnemyShot);
 
-            if (enemyMissed)
+            bool absorbed = !enemyMissed && !IsTraining && WorldRun.TryAbsorbHit();
+            if (enemyMissed || absorbed)
             {
-                PlaySfx(sfxMissEnemy);
-                ShowEnemyMissMessage();
+                if (absorbed)
+                    RefreshArmorIcons();
+                PlaySfx(absorbed ? sfxArmorHit : sfxMissEnemy);
+                ShowEnemyMissMessage(absorbed);
                 float reshot = Random.Range(enemyReshotDelayRange.x, enemyReshotDelayRange.y);
+                if (absorbed)
+                    reshot = Mathf.Max(reshot, ArmorReshotDelay);
                 yield return new WaitForSeconds(reshot);
                 continue;
             }
@@ -1682,6 +1620,16 @@ public partial class RoundController : MonoBehaviour
             FinishRound(RoundOutcome.EnemyWin);
             yield break;
         }
+    }
+
+    private void RefreshArmorIcons()
+    {
+        bool charged = !IsTraining && WorldRun.HasArmorCharge;
+        Sprite sprite = charged ? armorActiveSprite : armorInactiveSprite;
+        if (verticalArmorIcon != null)
+            verticalArmorIcon.sprite = sprite;
+        if (horizontalArmorIcon != null)
+            horizontalArmorIcon.sprite = sprite;
     }
 
     private void ShowEnemyFiredArt()
@@ -1887,8 +1835,10 @@ public partial class RoundController : MonoBehaviour
 
     private IEnumerator GunShakeRoutine()
     {
+        GunDefinition activeGun = Gun;
         float elapsed = 0f;
-        float dur = Mathf.Max(0.01f, gunShakeDuration);
+        float dur = Mathf.Max(0.01f, activeGun != null ? activeGun.gunShakeDuration : 0.18f);
+        float amount = activeGun != null ? activeGun.gunShakeAmount : 6f;
         while (elapsed < dur)
         {
             if (IsTraining && (_trainingFrozen || TrainingPaused))
@@ -1899,7 +1849,7 @@ public partial class RoundController : MonoBehaviour
 
             elapsed += Time.deltaTime;
             float t = 1f - Mathf.Clamp01(elapsed / dur);
-            Vector2 offset = Random.insideUnitCircle * gunShakeAmount * t;
+            Vector2 offset = Random.insideUnitCircle * amount * t;
             playerGunRect.localPosition = _gunRestLocalPos + (Vector3)offset;
             yield return null;
         }
@@ -1910,14 +1860,16 @@ public partial class RoundController : MonoBehaviour
 
     private IEnumerator GunRecoilRoutine()
     {
+        GunDefinition activeGun = Gun;
         float elapsed = 0f;
-        float dur = Mathf.Max(0.01f, gunRecoilDuration);
+        float dur = Mathf.Max(0.01f, activeGun != null ? activeGun.gunRecoilDuration : 0.2f);
+        float amount = activeGun != null ? activeGun.gunRecoilAmount : 28f;
         while (elapsed < dur)
         {
             elapsed += Time.deltaTime;
             float t = Mathf.Clamp01(elapsed / dur);
             float arc = t < 0.35f ? t / 0.35f : 1f - (t - 0.35f) / 0.65f;
-            playerGunRect.localPosition = _gunRestLocalPos + Vector3.up * (gunRecoilAmount * Mathf.Clamp01(arc));
+            playerGunRect.localPosition = _gunRestLocalPos + Vector3.up * (amount * Mathf.Clamp01(arc));
             yield return null;
         }
 
@@ -1942,8 +1894,8 @@ public partial class RoundController : MonoBehaviour
     {
         return new[]
         {
-            sfxEagle, sfxBell, sfxDraw, sfxGunPull, sfxPlayerShot,
-            sfxEnemyShot, sfxEnemyDie, sfxPlayerHit, sfxMissPlayer, sfxMissEnemy
+            sfxEagle, sfxBell, Gun?.drawSound, Gun?.pullSound, Gun?.fireSound,
+            sfxEnemyShot, sfxEnemyDie, sfxPlayerHit, sfxMissPlayer, sfxMissEnemy, sfxArmorHit
         };
     }
 

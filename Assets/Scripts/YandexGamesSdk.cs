@@ -155,19 +155,25 @@ public class YandexGamesSdk : MonoBehaviour
     }
 
     /// <summary>
-    /// Fullscreen interstitial via ysdk.adv.showFullscreenAdv.
-    /// Frequency is enforced by Yandex; onClose may report wasShown=false.
+    /// Request at most one successful in-game interstitial per game session, on exit from run results.
     /// </summary>
-    public static void ShowFullscreenAdv(Action<bool> onClosed = null)
+    public static void ShowRunResultAd(Action onClosed)
     {
-        if (Instance == null)
+        var sdk = Instance;
+        if (!SdkAvailable || sdk == null || !sdk._loadingReadySent || sdk._runResultAdShown)
         {
-            onClosed?.Invoke(false);
+            onClosed();
             return;
         }
 
-        Instance.InternalShowFullscreenAdv(onClosed);
+        sdk.InternalShowFullscreenAdv(wasShown =>
+        {
+            sdk._runResultAdShown |= wasShown;
+            onClosed();
+        });
     }
+
+    private bool _runResultAdShown;
 
     private void InternalShowFullscreenAdv(Action<bool> onClosed)
     {

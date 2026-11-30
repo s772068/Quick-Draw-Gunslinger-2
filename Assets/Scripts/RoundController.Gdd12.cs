@@ -233,7 +233,7 @@ public partial class RoundController
         {
             ShowTrainingModal(LocalizationTables.Keys.ModalAim,
                 null, showOk: false, showHitButtons: false);
-            yield return TrainingWait(1.5f);
+            yield return TrainingWait(2f);
         }
 
         HideTrainingModal();

@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 /// <summary>
 /// Keeps HUD duel controls inside the visible area with edge padding on every platform.
@@ -161,7 +162,7 @@ public class SafeAreaPadding : MonoBehaviour
         float maxSize = UsableRect.height * 0.18f;
         foreach (Transform child in horizontalControls)
         {
-            if (child is not RectTransform control)
+            if (child is not RectTransform control || !control.TryGetComponent<Button>(out _))
                 continue;
 
             float size = Mathf.Max(1f, control.rect.width, control.rect.height);
@@ -212,8 +213,7 @@ public class SafeAreaPadding : MonoBehaviour
 
         for (int i = 0; i < group.childCount; i++)
         {
-            var child = group.GetChild(i) as RectTransform;
-            if (child == null)
+            if (group.GetChild(i) is not RectTransform child || !child.TryGetComponent<Button>(out _))
                 continue;
 
             Vector2 pos = child.anchoredPosition;

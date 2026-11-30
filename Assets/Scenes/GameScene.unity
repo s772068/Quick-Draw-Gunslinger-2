@@ -470,7 +470,7 @@ MonoBehaviour:
   enemyNameRu: "\u0421\u0442\u0440\u0435\u043B\u043E\u043A"
   enemySprite: {fileID: 8697764379958554524, guid: 2027a5ef0af646f4799bbbdf0acb09d4, type: 3}
   enemyShotSprite: {fileID: 8697764379958554524, guid: 939adcfe4ba2426eba10d6f0f3b05937, type: 3}
-  enemyReactionTime: 2.8
+  enemyReactionTime: 2.4
   enemyMissChance: 0.175
 --- !u!4 &45528788
 Transform:
@@ -995,6 +995,156 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 197866150}
   m_CullTransparentMesh: 1
+--- !u!1 &198650101
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 198650102}
+  - component: {fileID: 198650103}
+  - component: {fileID: 198650104}
+  m_Layer: 0
+  m_Name: Armor
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &198650102
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 198650101}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 910000002}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 806, y: -1055}
+  m_SizeDelta: {x: 180, y: 180}
+  m_Pivot: {x: 0, y: 1}
+--- !u!222 &198650103
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 198650101}
+  m_CullTransparentMesh: 1
+--- !u!114 &198650104
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 198650101}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: 7ecfde74b8f84883b22daf4df18655a6, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 1
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!1 &198650106
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 198650107}
+  - component: {fileID: 198650108}
+  - component: {fileID: 198650109}
+  m_Layer: 0
+  m_Name: Armor
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &198650107
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 198650106}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1135941035}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 1616, y: -558}
+  m_SizeDelta: {x: 180, y: 180}
+  m_Pivot: {x: 0, y: 1}
+--- !u!222 &198650108
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 198650106}
+  m_CullTransparentMesh: 1
+--- !u!114 &198650109
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 198650106}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: 7ecfde74b8f84883b22daf4df18655a6, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 1
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
 --- !u!1 &207595058
 GameObject:
   m_ObjectHideFlags: 0
@@ -1164,7 +1314,7 @@ MonoBehaviour:
   enemyNameRu: "\u0428\u0435\u0440\u0438\u0444"
   enemySprite: {fileID: 1923916952447018357, guid: 4118130639143314ca13cb827dbb280b, type: 3}
   enemyShotSprite: {fileID: 1923916952447018357, guid: b09884fb54524a6ba2f79d667ef9ac66, type: 3}
-  enemyReactionTime: 3.2
+  enemyReactionTime: 2.7
   enemyMissChance: 0.225
 --- !u!1 &214158470
 GameObject:
@@ -1198,9 +1348,9 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1715750349}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 497.5, y: -55}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 270, y: 90}
   m_Pivot: {x: 1, y: 0.5}
 --- !u!114 &214158472
@@ -2434,7 +2584,7 @@ MonoBehaviour:
   enemyNameRu: "\u0428\u0435\u0440\u0438\u0444"
   enemySprite: {fileID: -8275363767650701505, guid: 4694ba4d26d157c4880840ea4959d627, type: 3}
   enemyShotSprite: {fileID: -8275363767650701505, guid: dd01691e82074bde9043d0041243712d, type: 3}
-  enemyReactionTime: 2.5
+  enemyReactionTime: 1.9
   enemyMissChance: 0.18
 --- !u!1 &340949290
 GameObject:
@@ -3221,10 +3371,10 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 48
+  m_fontSize: 58.15
   m_fontSizeBase: 48
   m_fontWeight: 400
-  m_enableAutoSizing: 0
+  m_enableAutoSizing: 1
   m_fontSizeMin: 24
   m_fontSizeMax: 72
   m_fontStyle: 0
@@ -4143,10 +4293,10 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 36
+  m_fontSize: 44.75
   m_fontSizeBase: 36
   m_fontWeight: 400
-  m_enableAutoSizing: 0
+  m_enableAutoSizing: 1
   m_fontSizeMin: 24
   m_fontSizeMax: 72
   m_fontStyle: 0
@@ -4791,10 +4941,10 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 36
+  m_fontSize: 37.85
   m_fontSizeBase: 36
   m_fontWeight: 400
-  m_enableAutoSizing: 0
+  m_enableAutoSizing: 1
   m_fontSizeMin: 24
   m_fontSizeMax: 72
   m_fontStyle: 0
@@ -5896,8 +6046,9 @@ MonoBehaviour:
   enemyNameRu: "\u041D\u0435\u0434\u043E\u0442\u0451\u043F\u0430"
   enemySprite: {fileID: 7301718291922940850, guid: 754a83e67d2553346a5571b6ef6e4f38, type: 3}
   enemyShotSprite: {fileID: 7301718291922940850, guid: d612a3b5c5894264aba01915eb3210e7, type: 3}
-  enemyReactionTime: 3.2
+  enemyReactionTime: 1.5
   enemyMissChance: 0.33
+  guaranteedOpeningMisses: 3
 --- !u!1 &797040666
 GameObject:
   m_ObjectHideFlags: 0
@@ -5930,9 +6081,9 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1798289924}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 42.5, y: -55}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0, y: 0.5}
 --- !u!114 &797040668
@@ -6004,6 +6155,7 @@ Transform:
   m_Children:
   - {fileID: 810000012}
   - {fileID: 810000022}
+  - {fileID: 810000032}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &810000011
@@ -6017,7 +6169,7 @@ GameObject:
   - component: {fileID: 810000012}
   - component: {fileID: 810000013}
   m_Layer: 0
-  m_Name: BaseGun
+  m_Name: Worn Colt
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6051,15 +6203,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GunDefinition
   aimRadius: 300
-  timeToMiddleRange: {x: 2, y: 3}
-  aimDuration: 1
-  aimAfterMissDuration: 0.5
+  timeToMiddleRange: {x: 1.5, y: 2.5}
   crossfireShakeIntensity: 25
   crossfireShakeFrequency: 3
-  crossfireShakeFadeByEnd: 0.35
   missBounceUp: 40
   missBounceDuration: 0.12
   missToMidDuration: 0.25
+  extendedSprite: {fileID: 21300000, guid: 654194777dc163d4892b71b8bfc18797, type: 3}
+  gunShakeAmount: 6
+  gunShakeDuration: 0.18
+  gunRecoilAmount: 28
+  gunRecoilDuration: 0.2
+  drawSound: {fileID: 8300000, guid: acae2a7dbb43d1d4b9e0406de13f8df4, type: 3}
+  pullSound: {fileID: 8300000, guid: c7ed2c93f9ebb7c4bb14108d5545185f, type: 3}
+  fireSound: {fileID: 8300000, guid: 62c301d0f9ac4b544a1196057cd088b2, type: 3}
 --- !u!1 &810000021
 GameObject:
   m_ObjectHideFlags: 0
@@ -6106,14 +6263,78 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GunDefinition
   aimRadius: 300
   timeToMiddleRange: {x: 3, y: 3}
-  aimDuration: 1
-  aimAfterMissDuration: 0.5
   crossfireShakeIntensity: 50
   crossfireShakeFrequency: 3
-  crossfireShakeFadeByEnd: 0.35
   missBounceUp: 40
   missBounceDuration: 0.12
   missToMidDuration: 0.25
+  extendedSprite: {fileID: 21300000, guid: 654194777dc163d4892b71b8bfc18797, type: 3}
+  gunShakeAmount: 6
+  gunShakeDuration: 0.18
+  gunRecoilAmount: 28
+  gunRecoilDuration: 0.2
+  drawSound: {fileID: 8300000, guid: acae2a7dbb43d1d4b9e0406de13f8df4, type: 3}
+  pullSound: {fileID: 8300000, guid: c7ed2c93f9ebb7c4bb14108d5545185f, type: 3}
+  fireSound: {fileID: 8300000, guid: 62c301d0f9ac4b544a1196057cd088b2, type: 3}
+--- !u!1 &810000031
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 810000032}
+  - component: {fileID: 810000033}
+  m_Layer: 0
+  m_Name: Gunslinger's Colt
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &810000032
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 810000031}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 810000002}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &810000033
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 810000031}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3a91e7b4d2f4a6e8b5c0d1f2a3b4c5d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GunDefinition
+  aimRadius: 225
+  timeToMiddleRange: {x: 1, y: 2}
+  crossfireShakeIntensity: 12.5
+  crossfireShakeFrequency: 3
+  missBounceUp: 40
+  missBounceDuration: 0.12
+  missToMidDuration: 0.25
+  extendedSprite: {fileID: 21300000, guid: a47b346c2ab542059fda1ab5c2744610, type: 3}
+  gunShakeAmount: 6
+  gunShakeDuration: 0.18
+  gunRecoilAmount: 28
+  gunRecoilDuration: 0.2
+  drawSound: {fileID: 8300000, guid: acae2a7dbb43d1d4b9e0406de13f8df4, type: 3}
+  pullSound: {fileID: 8300000, guid: c7ed2c93f9ebb7c4bb14108d5545185f, type: 3}
+  fireSound: {fileID: 8300000, guid: 62c301d0f9ac4b544a1196057cd088b2, type: 3}
 --- !u!1 &814041964
 GameObject:
   m_ObjectHideFlags: 0
@@ -6437,7 +6658,7 @@ MonoBehaviour:
   enemyNameRu: "\u041F\u043E\u043C\u043E\u0448\u043D\u0438\u043A \u0448\u0435\u0440\u0438\u0444\u0430"
   enemySprite: {fileID: 8690421877010524813, guid: a3c7cf0b16ab54c4091a8019a44a06b2, type: 3}
   enemyShotSprite: {fileID: 8690421877010524813, guid: d62578050a3e43a188e63af6f2a0be1e, type: 3}
-  enemyReactionTime: 2.75
+  enemyReactionTime: 2
   enemyMissChance: 0.23
 --- !u!1 &873148685
 GameObject:
@@ -6548,9 +6769,9 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 311829087}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 348, y: -62.5}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 125, y: 125}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &878064300
@@ -6958,6 +7179,7 @@ RectTransform:
   - {fileID: 910000012}
   - {fileID: 910000022}
   - {fileID: 910000032}
+  - {fileID: 198650102}
   m_Father: {fileID: 2087661678}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -7377,7 +7599,7 @@ MonoBehaviour:
   enemyNameRu: "\u041A\u043E\u0432\u0431\u043E\u0439"
   enemySprite: {fileID: -784617341738120042, guid: 4021e902af4cb394184385f8f4a6e362, type: 3}
   enemyShotSprite: {fileID: -784617341738120042, guid: d14f9dc4e6514713a93f5113e7ac2ad2, type: 3}
-  enemyReactionTime: 3
+  enemyReactionTime: 2.2
   enemyMissChance: 0.28
 --- !u!1 &928010644
 GameObject:
@@ -8745,6 +8967,7 @@ RectTransform:
   - {fileID: 2020197780}
   - {fileID: 1640478434}
   - {fileID: 19648991}
+  - {fileID: 198650107}
   m_Father: {fileID: 2087661678}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -9356,7 +9579,7 @@ MonoBehaviour:
   enemyNameRu: "\u041F\u043E\u043C\u043E\u0448\u043D\u0438\u043A \u0448\u0435\u0440\u0438\u0444\u0430"
   enemySprite: {fileID: 5761503055729459550, guid: d8318cb6df6726a409252563ea2ba3ff, type: 3}
   enemyShotSprite: {fileID: 5761503055729459550, guid: 810075f29a9a49c7b68ed141f7ae30e4, type: 3}
-  enemyReactionTime: 3.5
+  enemyReactionTime: 3
   enemyMissChance: 0.32
 --- !u!1 &1190321330
 GameObject:
@@ -9390,9 +9613,9 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1715750349}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 42.5, y: -55}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0, y: 0.5}
 --- !u!114 &1190321332
@@ -9467,7 +9690,7 @@ MonoBehaviour:
   enemyNameRu: "\u0421\u0442\u0440\u0435\u043B\u043E\u043A"
   enemySprite: {fileID: 3277047735096953772, guid: 30b86002b68e73f408aa7c72804805f1, type: 3}
   enemyShotSprite: {fileID: 3277047735096953772, guid: ef4f95bf513b451081acf95c997d74a6, type: 3}
-  enemyReactionTime: 3
+  enemyReactionTime: 2.5
   enemyMissChance: 0.22
 --- !u!4 &1216258313
 Transform:
@@ -9917,10 +10140,10 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 48
+  m_fontSize: 44.75
   m_fontSizeBase: 48
   m_fontWeight: 400
-  m_enableAutoSizing: 0
+  m_enableAutoSizing: 1
   m_fontSizeMin: 24
   m_fontSizeMax: 72
   m_fontStyle: 0
@@ -10653,9 +10876,9 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 311829087}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 116, y: -62.5}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 125, y: 125}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1379901968
@@ -11263,7 +11486,10 @@ MonoBehaviour:
   playerGunRect: {fileID: 2119132805}
   gunDirection: {fileID: 1257671991}
   gunImage: {fileID: 724713322}
-  playerGunExtendedSprite: {fileID: 21300000, guid: 654194777dc163d4892b71b8bfc18797, type: 3}
+  verticalArmorIcon: {fileID: 198650104}
+  horizontalArmorIcon: {fileID: 198650109}
+  armorActiveSprite: {fileID: 21300000, guid: 3f3ddb464e313c64185c9beef5733c36, type: 3}
+  armorInactiveSprite: {fileID: 21300000, guid: 7ecfde74b8f84883b22daf4df18655a6, type: 3}
   aimDimOverlay: {fileID: 0}
   opaqueAlphaThreshold: 0.1
   roundStartPanel: {fileID: 1362903736}
@@ -11305,6 +11531,7 @@ MonoBehaviour:
   bellSprite1: {fileID: 21300000, guid: 5fa326d2ab2e77b43a0992bfe4d01570, type: 3}
   bellSprite2: {fileID: 21300000, guid: da48ee2c15b4a954e857826bc8ad45f2, type: 3}
   gun: {fileID: 810000013}
+  gunslingersColt: {fileID: 810000033}
   trainingGun: {fileID: 810000023}
   enemyShotKFloor: 0.75
   enemyShotKSpan: 1.75
@@ -11312,27 +11539,22 @@ MonoBehaviour:
   enemyShotLFloor: 0.9
   enemyShotLSpan: 1.6
   enemyShotLDecay: 0.85
-  enemyReshotDelayRange: {x: 0.5, y: 0.7}
+  enemyReshotDelayRange: {x: 1, y: 1.5}
   enemyMissChance: 0.3
+  waypointSelection: 2
   aimDimColor: {r: 0, g: 0, b: 0, a: 0.45}
   aimDimHoleRadius: 0
   aimDimHoleSoftness: 18
-  gunShakeAmount: 6
-  gunShakeDuration: 0.18
-  gunRecoilAmount: 28
-  gunRecoilDuration: 0.2
   audioSource: {fileID: 1399809974}
-  buttonClick: {fileID: 8300000, guid: d2e6575b64a822545924db6b368b727f, type: 3}
+  buttonClick: {fileID: 8300000, guid: e52b832ead75a164888a69e1dceafc12, type: 3}
   sfxEagle: {fileID: 8300000, guid: a1b2c3d4e5f64789a0b1c2d3e4f50607, type: 3}
   sfxBell: {fileID: 8300000, guid: ecff39b6346b64447a8cc12f5a5ba17c, type: 3}
-  sfxDraw: {fileID: 8300000, guid: acae2a7dbb43d1d4b9e0406de13f8df4, type: 3}
-  sfxGunPull: {fileID: 8300000, guid: c7ed2c93f9ebb7c4bb14108d5545185f, type: 3}
-  sfxPlayerShot: {fileID: 8300000, guid: 62c301d0f9ac4b544a1196057cd088b2, type: 3}
   sfxEnemyShot: {fileID: 8300000, guid: 9bb08a2675b682c4aa5ab0bd9605692a, type: 3}
   sfxEnemyDie: {fileID: 8300000, guid: e0a42c0dcfbc2ae4fb3c297bcaf12ac8, type: 3}
   sfxPlayerHit: {fileID: 8300000, guid: 3f40b0b50de92924b8ecb133ae499cc0, type: 3}
   sfxMissPlayer: {fileID: 8300000, guid: f2ac7f34c86ff5e4fa77ade9b645a132, type: 3}
   sfxMissEnemy: {fileID: 8300000, guid: 206a41b09c29925488e5e7433481044f, type: 3}
+  sfxArmorHit: {fileID: 8300000, guid: 904e4cf23931b734a92e670df998cee3, type: 3}
 --- !u!4 &1399809973
 Transform:
   m_ObjectHideFlags: 0
@@ -11888,7 +12110,7 @@ MonoBehaviour:
   enemyNameRu: "\u0421\u0442\u0440\u0435\u043B\u043E\u043A"
   enemySprite: {fileID: 7035457304553281669, guid: 2164566f0e999e8469cbe145c07e54ef, type: 3}
   enemyShotSprite: {fileID: 7035457304553281669, guid: ca1496b0e4aa419c90d9826ada15bdd3, type: 3}
-  enemyReactionTime: 2.3
+  enemyReactionTime: 1.5
   enemyMissChance: 0.13
 --- !u!4 &1413080939
 Transform:
@@ -13070,7 +13292,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 367, y: 564}
+  m_SizeDelta: {x: 324, y: 504}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &1549645001
 GameObject:
@@ -13177,8 +13399,9 @@ MonoBehaviour:
   enemyNameRu: "\u041D\u0435\u0434\u043E\u0442\u0451\u043F\u0430"
   enemySprite: {fileID: -365977626597122735, guid: 4225e646d29a68c43b6ed97a2c12185a, type: 3}
   enemyShotSprite: {fileID: -365977626597122735, guid: 838f400067e547309c5d741659b28d16, type: 3}
-  enemyReactionTime: 4
+  enemyReactionTime: 2.4
   enemyMissChance: 0.375
+  guaranteedOpeningMisses: 3
 --- !u!1 &1589705003
 GameObject:
   m_ObjectHideFlags: 0
@@ -14175,7 +14398,7 @@ MonoBehaviour:
   enemyNameRu: "\u041F\u043E\u043C\u043E\u0448\u043D\u0438\u043A \u0448\u0435\u0440\u0438\u0444\u0430"
   enemySprite: {fileID: -8894361895884093370, guid: e453c99ec4a671f44991153175820731, type: 3}
   enemyShotSprite: {fileID: -8894361895884093370, guid: 6e1bbd1586b54c06ac6cc1a0907021f0, type: 3}
-  enemyReactionTime: 3.4
+  enemyReactionTime: 2.6
   enemyMissChance: 0.275
 --- !u!1 &1744988020
 GameObject:
@@ -14340,10 +14563,10 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 36
+  m_fontSize: 39.65
   m_fontSizeBase: 36
   m_fontWeight: 400
-  m_enableAutoSizing: 0
+  m_enableAutoSizing: 1
   m_fontSizeMin: 24
   m_fontSizeMax: 72
   m_fontStyle: 0
@@ -15232,7 +15455,7 @@ MonoBehaviour:
   enemyNameRu: "\u041A\u043E\u0432\u0431\u043E\u0439"
   enemySprite: {fileID: 6312761924829745431, guid: 532ba7e07ec38724a87e8ac8d451cc2b, type: 3}
   enemyShotSprite: {fileID: 6312761924829745431, guid: d4839a9c1faf482c996c9137b6c60a51, type: 3}
-  enemyReactionTime: 3.6
+  enemyReactionTime: 2.9
   enemyMissChance: 0.325
 --- !u!1 &1798289923
 GameObject:
@@ -15792,7 +16015,7 @@ MonoBehaviour:
   enemyNameRu: "\u041A\u043E\u0432\u0431\u043E\u0439"
   enemySprite: {fileID: -3396330687701969203, guid: a7be1bb689251a34fa530dfee4b307a8, type: 3}
   enemyShotSprite: {fileID: -3396330687701969203, guid: 20c0d5c5005d4323b196be864b3aecad, type: 3}
-  enemyReactionTime: 3.75
+  enemyReactionTime: 3.2
   enemyMissChance: 0.37
 --- !u!1 &1832424789
 GameObject:
@@ -16326,7 +16549,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &1941301948
 RectTransform:
   m_ObjectHideFlags: 0
@@ -18036,7 +18259,7 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2119132804}
-  m_LocalRotation: {x: -0, y: -0, z: 0.01999006, w: 0.99980015}
+  m_LocalRotation: {x: -0, y: -0, z: 0.013046871, w: 0.99991494}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -18048,7 +18271,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 313.75415, y: -750}
+  m_AnchoredPosition: {x: 313.75415, y: -770}
   m_SizeDelta: {x: 424.4916, y: 787.6677}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2119132806
@@ -18213,9 +18436,9 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1798289924}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 497.5, y: -55}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 270, y: 90}
   m_Pivot: {x: 1, y: 0.5}
 --- !u!114 &2143724574

@@ -306,23 +306,23 @@ public static class LocalizationTables
                 return ru ? "Обучение" : "Training";
             case Keys.ModalWait:
                 return ru
-                    ? "Начинается дуэль. Приготовься услышать звук колокола"
+                    ? "Дуэль начнётся со звоном колокола."
                     : "The duel begins. Get ready to hear the bell";
             case Keys.ModalDraw:
                 return ru
-                    ? "Сигнал к старту дан, доставай револьвер!"
+                    ? "Колокол прозвенел. Доставай револьвер!"
                     : "The start signal is given — draw your revolver!";
             case Keys.ModalPull:
                 return ru ? "Взведи курок!" : "Pull the hammer!";
             case Keys.ModalAim:
                 return ru
-                    ? "Жди, пока прицел наведётся на противника"
-                    : "Wait until the sight lines up on the enemy";
+                    ? "Прицел движется сам. Жди, пока он наведётся на противника."
+                    : "The sight moves on its own. Wait for it to pass over the opponent.";
             case Keys.ModalFire:
                 return ru ? "Стреляй!" : "Shoot!";
             case Keys.ModalHit:
                 return ru
-                    ? "Ты поразил противника. Ты закончил обучение, но помни: в реальной дуэли всё это нужно сделать до того, как выстрелит противник!"
+                    ? "Попадание! Обучение пройдено. В дуэли выстрели раньше противника."
                     : "Nice shot! In a real duel, you'll need to shoot first.";
             case Keys.TrainingRetry:
                 return ru ? "Повторить" : "Retry";

@@ -187,7 +187,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 17720766727446533
-    m_Localized: Wait until the sight lines up on the enemy
+    m_Localized: "The sight moves on its own. Wait for it to pass over the opponent."
     m_Metadata:
       m_Items: []
   - m_Id: 17720766727446534
@@ -384,6 +384,114 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 17720766727446582
     m_Localized: "Enemy reaction time:\n{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17720766727446583
+    m_Localized: "A run takes you through a series of towns, including Dry Creek and Dead Well. Each town has five opponents. Defeat them one by one to clear the town and move on to the next. Locked towns are marked with a padlock, and cleared towns have a green mark."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17720766727446584
+    m_Localized: "This is your best result in this town. Stars rate how well you did."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17720766727446585
+    m_Localized: "Here are the best results in this town across all players. Soon your name will be here too!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17720766727446586
+    m_Localized: "Tap a town to select it. Play starts the duels in an available town."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17720766727446587
+    m_Localized: "Win all five rounds in a town to add its earnings to your net worth. If you lose or quit, you lose the earnings from the unfinished town. Purchases reduce your net worth. The shop opens automatically after the first two towns. Tap your balance to reopen it before starting the next town."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17720766727446588
+    m_Localized: "Gunslinger’s Trail"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17720766727446589
+    m_Localized: "Your net worth:"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17720766727446590
+    m_Localized: "Shop"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17720766727446591
+    m_Localized: "Purchases reduce your final score."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17720766727446592
+    m_Localized: "Net worth: ${0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17720766727446593
+    m_Localized: "Armor"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17720766727446594
+    m_Localized: "Worn Colt\nBase gun"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17720766727446595
+    m_Localized: "Upgrade Worn Colt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17720766727446596
+    m_Localized: "Gunslinger's Colt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17720766727446597
+    m_Localized: "Upgrade\nGunslinger's Colt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17720766727446598
+    m_Localized: "Main menu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17720766727446599
+    m_Localized: "Map"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17720766727446600
+    m_Localized: "Next town"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17720766727446601
+    m_Localized: "Net worth"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17720766727446602
+    m_Localized: "Final net worth"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17720766727446603
+    m_Localized: "End the current run?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17720766727446604
+    m_Localized: "Abort"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17720766727446605
+    m_Localized: "Run result"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17720766727446606
+    m_Localized: "Defeat"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17720766727446607
+    m_Localized: "Secured"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17720766727446608
+    m_Localized: "Armor absorbed the hit"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17720766727446610
+    m_Localized: "Training"
     m_Metadata:
       m_Items: []
   references:

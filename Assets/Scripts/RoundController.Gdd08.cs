@@ -10,6 +10,8 @@ public partial class RoundController
 {
     private const int RoundsPerInterstitial = 10;
     private const float EnemyMissAnimDuration = 0.7f;
+    private const float ArmorMessageDuration = 1.1f;
+    private const float ArmorReshotDelay = 1.25f;
     private const float EnemyMissRisePx = 100f;
 
     private static int _roundsSinceLastAd;
@@ -107,20 +109,22 @@ public partial class RoundController
         return IsTraining || IsDuelInProgress();
     }
 
-    private void ShowEnemyMissMessage()
+    private void ShowEnemyMissMessage(bool armorAbsorbed)
     {
         if (_enemyMissRoot == null)
             return;
 
         if (_enemyMissRoutine != null)
             StopCoroutine(_enemyMissRoutine);
-        _enemyMissRoutine = StartCoroutine(EnemyMissMessageRoutine());
+        _enemyMissRoutine = StartCoroutine(EnemyMissMessageRoutine(armorAbsorbed));
     }
 
-    private IEnumerator EnemyMissMessageRoutine()
+    private IEnumerator EnemyMissMessageRoutine(bool armorAbsorbed)
     {
         if (_enemyMissLabel != null)
-            _enemyMissLabel.text = LocalizationTables.Get(LocalizationTables.Keys.EnemyMiss);
+            _enemyMissLabel.text = LocalizationTables.Get(armorAbsorbed
+                ? "armor_absorbed_hit"
+                : LocalizationTables.Keys.EnemyMiss);
 
         _enemyMissRoot.SetActive(true);
         if (_enemyMissRect != null)
@@ -128,11 +132,12 @@ public partial class RoundController
         if (_enemyMissGroup != null)
             _enemyMissGroup.alpha = 1f;
 
+        float duration = armorAbsorbed ? ArmorMessageDuration : EnemyMissAnimDuration;
         float elapsed = 0f;
-        while (elapsed < EnemyMissAnimDuration)
+        while (elapsed < duration)
         {
             elapsed += Time.deltaTime;
-            float t = Mathf.Clamp01(elapsed / EnemyMissAnimDuration);
+            float t = Mathf.Clamp01(elapsed / duration);
             if (_enemyMissRect != null)
                 _enemyMissRect.anchoredPosition = _enemyMissHomePos + Vector2.up * (EnemyMissRisePx * t);
             if (_enemyMissGroup != null)

@@ -2,9 +2,8 @@ using System;
 using System.Runtime.InteropServices;
 
 /// <summary>
-/// Interstitial router. GameMonetize showBanner() has no close callback, so the placement
+/// GameMonetize showBanner() has no close callback, so the placement
 /// returns immediately and pause/resume arrives later via SDK_GAME_PAUSE / SDK_GAME_START.
-/// Otherwise the call falls through to Yandex showFullscreenAdv.
 /// </summary>
 public static class PlatformAds
 {
@@ -32,7 +31,7 @@ public static class PlatformAds
 
     /// <summary>
     /// Request a fullscreen video ad at a player-initiated break.
-    /// onClosed(wasShown): Yandex reports the real result. GameMonetize invokes onClosed(true)
+    /// GameMonetize invokes onClosed(true)
     /// immediately so the round counter advances and the series summary is not blocked.
     /// </summary>
     public static void ShowInterstitial(Action<bool> onClosed = null)
@@ -54,6 +53,6 @@ public static class PlatformAds
             return;
         }
 
-        YandexGamesSdk.ShowFullscreenAdv(onClosed);
+        onClosed?.Invoke(false);
     }
 }
