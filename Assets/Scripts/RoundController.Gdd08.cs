@@ -222,8 +222,7 @@ public partial class RoundController
 
     private void StyleKeyboardHints()
     {
-        // Desktop: show D/P/F. Mobile: hide. Scene TMP style stays as authored.
-        bool show = !Application.isMobilePlatform;
+        bool show = !Application.isMobilePlatform && !WorldMapPreview.HideKeyboardHints;
         for (int i = 0; i < _hintObjects.Count; i++)
         {
             if (_hintObjects[i] != null)

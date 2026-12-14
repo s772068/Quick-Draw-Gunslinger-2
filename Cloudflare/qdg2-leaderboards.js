@@ -77,6 +77,7 @@ function isAllowedOrigin(origin) {
   return (yandexHost && YANDEX_TLDS.has(yandexHost[1]))
     || host === "games.s3.yandex.net" || host.endsWith(".games.s3.yandex.net")
     || host === "crazygames.com" || host.endsWith(".crazygames.com")
+    || host === "uploads.ungrounded.net"
     || host === "gamemonetize.com" || host.endsWith(".gamemonetize.com")
     || host === "gamemonetize.co" || host.endsWith(".gamemonetize.co");
 }

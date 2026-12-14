@@ -78,6 +78,12 @@ public class LeaderboardCache : MonoBehaviour
 
     private IEnumerator Prefetch()
     {
+        if (!HttpLeaderboards.OnlineAccessAllowed)
+        {
+            MarkReady();
+            yield break;
+        }
+
         float waitForApi = 0f;
         while (HttpLeaderboards.Instance == null && waitForApi < 2f)
         {

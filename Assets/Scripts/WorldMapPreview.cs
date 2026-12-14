@@ -15,6 +15,7 @@ public sealed class WorldMapPreview : MonoBehaviour
 
     internal static bool OpenMapOnLoad { private get; set; }
     internal static int? CityLeaderboardOnLoad { private get; set; }
+    internal static bool HideKeyboardHints { get; private set; }
 
     [SerializeField] private GameObject menuScreen, mapScreen;
     [SerializeField] private GameObject runShopModal, runResultModal;
@@ -49,6 +50,12 @@ public sealed class WorldMapPreview : MonoBehaviour
 
     [Tooltip("In Editor Play Mode, treat the Start button as a first launch.")]
     [SerializeField] private bool simulateFirstLaunch;
+
+    [Tooltip("Hide the D, P, and F labels on duel buttons. Keyboard controls still work.")]
+    [SerializeField] private bool hideKeyboardHints;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetKeyboardHintSetting() => HideKeyboardHints = false;
 
     private TextMeshProUGUI mapPlayLabel, modalPlayLabel;
     private Sprite mapPlaySprite, modalPlaySprite;
@@ -181,9 +188,17 @@ public sealed class WorldMapPreview : MonoBehaviour
         }
     }
 
-    private static void StartTraining() => MainMenuController.StartTraining(GameSceneName);
+    private void StartTraining()
+    {
+        HideKeyboardHints = hideKeyboardHints;
+        MainMenuController.StartTraining(GameSceneName);
+    }
 
-    private void PlaySelectedCity() => MainMenuController.StartCity(selected, GameSceneName);
+    private void PlaySelectedCity()
+    {
+        HideKeyboardHints = hideKeyboardHints;
+        MainMenuController.StartCity(selected, GameSceneName);
+    }
 
     private void ShowMap()
     {
@@ -350,7 +365,7 @@ public sealed class WorldMapPreview : MonoBehaviour
     private IEnumerator ShowRunResult()
     {
         bool eligible = WorldRun.NetWorth > 0;
-        ShowResultModal(eligible);
+        ShowResultModal(eligible && HttpLeaderboards.OnlineAccessAllowed);
         if (eligible && HttpLeaderboards.SupportsScoreSubmission)
         {
             sdkNickname = null;
@@ -668,10 +683,10 @@ public sealed class WorldMapPreview : MonoBehaviour
         leaderboardStatus.gameObject.SetActive(count == 0);
         if (count == 0)
         {
-            if (!cached)
-                leaderboardStatus.text = LocalizationTables.Get("leaderboard_loading");
-            else if (!page.Ok)
+            if (!HttpLeaderboards.OnlineAccessAllowed || (cached && !page.Ok))
                 leaderboardStatus.text = LocalizationTables.Get("leaderboard_unavailable");
+            else if (!cached)
+                leaderboardStatus.text = LocalizationTables.Get("leaderboard_loading");
             else
                 leaderboardStatus.text = LocalizationTables.Get(LocalizationTables.Keys.LeaderboardEmpty);
         }

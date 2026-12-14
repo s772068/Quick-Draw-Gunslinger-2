@@ -254,11 +254,21 @@ public partial class RoundController
         SetPanelActive(_authPrompt, false);
     }
 
-    private void TryContinueSeriesHotkey()
+    private void TryContinueRoundHotkey()
     {
-        if (_phase != Phase.Finished || _outcome != RoundOutcome.Win)
-            return;
         if (areYouSureAbortPanel != null && areYouSureAbortPanel.activeInHierarchy)
+            return;
+
+        if (_phase == Phase.WaitingToStart && !IsTraining &&
+            roundStartPanel != null && roundStartPanel.activeInHierarchy)
+        {
+            var continueButton = roundStartPanel.transform.Find("ControlBtns/ContinueBtn")?.GetComponent<Button>();
+            if (continueButton != null && continueButton.isActiveAndEnabled && continueButton.IsInteractable())
+                continueButton.onClick.Invoke();
+            return;
+        }
+
+        if (_phase != Phase.Finished || _outcome != RoundOutcome.Win)
             return;
         if (levelCompletePanel != null && levelCompletePanel.activeInHierarchy)
             return;

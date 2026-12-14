@@ -472,6 +472,7 @@ MonoBehaviour:
   enemyShotSprite: {fileID: 8697764379958554524, guid: 939adcfe4ba2426eba10d6f0f3b05937, type: 3}
   enemyReactionTime: 2.4
   enemyMissChance: 0.175
+  guaranteedOpeningMisses: 0
 --- !u!4 &45528788
 Transform:
   m_ObjectHideFlags: 0
@@ -830,9 +831,9 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 693152449}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 300, y: -62.5}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 125, y: 125}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &180695793
@@ -1027,11 +1028,11 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 910000002}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 806, y: -1055}
-  m_SizeDelta: {x: 180, y: 180}
-  m_Pivot: {x: 0, y: 1}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 365.5, y: -400}
+  m_SizeDelta: {x: 240, y: 240}
+  m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &198650103
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -1102,11 +1103,11 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1135941035}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 1616, y: -558}
-  m_SizeDelta: {x: 180, y: 180}
-  m_Pivot: {x: 0, y: 1}
+  m_AnchorMin: {x: 1, y: 0.5}
+  m_AnchorMax: {x: 1, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 120}
+  m_SizeDelta: {x: 200, y: 200}
+  m_Pivot: {x: 1, y: 1}
 --- !u!222 &198650108
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -1316,6 +1317,7 @@ MonoBehaviour:
   enemyShotSprite: {fileID: 1923916952447018357, guid: b09884fb54524a6ba2f79d667ef9ac66, type: 3}
   enemyReactionTime: 2.7
   enemyMissChance: 0.225
+  guaranteedOpeningMisses: 0
 --- !u!1 &214158470
 GameObject:
   m_ObjectHideFlags: 0
@@ -1348,9 +1350,9 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1715750349}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 497.5, y: -55}
   m_SizeDelta: {x: 270, y: 90}
   m_Pivot: {x: 1, y: 0.5}
 --- !u!114 &214158472
@@ -2584,8 +2586,9 @@ MonoBehaviour:
   enemyNameRu: "\u0428\u0435\u0440\u0438\u0444"
   enemySprite: {fileID: -8275363767650701505, guid: 4694ba4d26d157c4880840ea4959d627, type: 3}
   enemyShotSprite: {fileID: -8275363767650701505, guid: dd01691e82074bde9043d0041243712d, type: 3}
-  enemyReactionTime: 1.9
+  enemyReactionTime: 2.5
   enemyMissChance: 0.18
+  guaranteedOpeningMisses: 0
 --- !u!1 &340949290
 GameObject:
   m_ObjectHideFlags: 0
@@ -3322,7 +3325,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: -46}
-  m_SizeDelta: {x: 0, y: 65}
+  m_SizeDelta: {x: 0, y: 50}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!114 &413453581
 MonoBehaviour:
@@ -3371,7 +3374,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 58.15
+  m_fontSize: 44.75
   m_fontSizeBase: 48
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -4857,6 +4860,7 @@ MonoBehaviour:
   enemyShotSprite: {fileID: -5794449019696198348, guid: 5e788b2060814e31b0a209f2aeea2be3, type: 3}
   enemyReactionTime: 3.25
   enemyMissChance: 0.27
+  guaranteedOpeningMisses: 0
 --- !u!1 &629357177
 GameObject:
   m_ObjectHideFlags: 0
@@ -6081,9 +6085,9 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1798289924}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 42.5, y: -55}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0, y: 0.5}
 --- !u!114 &797040668
@@ -6489,7 +6493,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &851788083
 RectTransform:
   m_ObjectHideFlags: 0
@@ -6658,8 +6662,9 @@ MonoBehaviour:
   enemyNameRu: "\u041F\u043E\u043C\u043E\u0448\u043D\u0438\u043A \u0448\u0435\u0440\u0438\u0444\u0430"
   enemySprite: {fileID: 8690421877010524813, guid: a3c7cf0b16ab54c4091a8019a44a06b2, type: 3}
   enemyShotSprite: {fileID: 8690421877010524813, guid: d62578050a3e43a188e63af6f2a0be1e, type: 3}
-  enemyReactionTime: 2
+  enemyReactionTime: 2.6
   enemyMissChance: 0.23
+  guaranteedOpeningMisses: 0
 --- !u!1 &873148685
 GameObject:
   m_ObjectHideFlags: 0
@@ -6769,9 +6774,9 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 311829087}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 348, y: -62.5}
   m_SizeDelta: {x: 125, y: 125}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &878064300
@@ -7162,7 +7167,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &910000002
 RectTransform:
   m_ObjectHideFlags: 0
@@ -7599,8 +7604,9 @@ MonoBehaviour:
   enemyNameRu: "\u041A\u043E\u0432\u0431\u043E\u0439"
   enemySprite: {fileID: -784617341738120042, guid: 4021e902af4cb394184385f8f4a6e362, type: 3}
   enemyShotSprite: {fileID: -784617341738120042, guid: d14f9dc4e6514713a93f5113e7ac2ad2, type: 3}
-  enemyReactionTime: 2.2
+  enemyReactionTime: 2.7
   enemyMissChance: 0.28
+  guaranteedOpeningMisses: 0
 --- !u!1 &928010644
 GameObject:
   m_ObjectHideFlags: 0
@@ -8950,7 +8956,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &1135941035
 RectTransform:
   m_ObjectHideFlags: 0
@@ -9205,9 +9211,9 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1791317650}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 550, y: -40}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 250, y: 80}
   m_Pivot: {x: 1, y: 0.5}
 --- !u!114 &1163665901
@@ -9327,7 +9333,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &1170011721
 RectTransform:
   m_ObjectHideFlags: 0
@@ -9581,6 +9587,7 @@ MonoBehaviour:
   enemyShotSprite: {fileID: 5761503055729459550, guid: 810075f29a9a49c7b68ed141f7ae30e4, type: 3}
   enemyReactionTime: 3
   enemyMissChance: 0.32
+  guaranteedOpeningMisses: 0
 --- !u!1 &1190321330
 GameObject:
   m_ObjectHideFlags: 0
@@ -9613,9 +9620,9 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1715750349}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 42.5, y: -55}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0, y: 0.5}
 --- !u!114 &1190321332
@@ -9692,6 +9699,7 @@ MonoBehaviour:
   enemyShotSprite: {fileID: 3277047735096953772, guid: ef4f95bf513b451081acf95c997d74a6, type: 3}
   enemyReactionTime: 2.5
   enemyMissChance: 0.22
+  guaranteedOpeningMisses: 0
 --- !u!4 &1216258313
 Transform:
   m_ObjectHideFlags: 0
@@ -10763,6 +10771,7 @@ MonoBehaviour:
   enemyShotSprite: {fileID: 6796862476545583494, guid: b0c2aac54774415694342836a81e54be, type: 3}
   enemyReactionTime: 4
   enemyMissChance: 0.42
+  guaranteedOpeningMisses: 0
 --- !u!1 &1362903736
 GameObject:
   m_ObjectHideFlags: 0
@@ -10876,9 +10885,9 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 311829087}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 116, y: -62.5}
   m_SizeDelta: {x: 125, y: 125}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1379901968
@@ -10980,7 +10989,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1380693389
 RectTransform:
   m_ObjectHideFlags: 0
@@ -12110,8 +12119,9 @@ MonoBehaviour:
   enemyNameRu: "\u0421\u0442\u0440\u0435\u043B\u043E\u043A"
   enemySprite: {fileID: 7035457304553281669, guid: 2164566f0e999e8469cbe145c07e54ef, type: 3}
   enemyShotSprite: {fileID: 7035457304553281669, guid: ca1496b0e4aa419c90d9826ada15bdd3, type: 3}
-  enemyReactionTime: 1.5
+  enemyReactionTime: 2.1
   enemyMissChance: 0.13
+  guaranteedOpeningMisses: 0
 --- !u!4 &1413080939
 Transform:
   m_ObjectHideFlags: 0
@@ -12964,7 +12974,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: caa38d30ce28dd44e9835cb58a248071, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 4a570755ce555954b873cf247bd3e90d, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -13181,7 +13191,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.AspectRatioFitter
   m_AspectMode: 4
-  m_AspectRatio: 0.5625
+  m_AspectRatio: 1.7777778
 --- !u!1 &1519284354
 GameObject:
   m_ObjectHideFlags: 0
@@ -14400,6 +14410,7 @@ MonoBehaviour:
   enemyShotSprite: {fileID: -8894361895884093370, guid: 6e1bbd1586b54c06ac6cc1a0907021f0, type: 3}
   enemyReactionTime: 2.6
   enemyMissChance: 0.275
+  guaranteedOpeningMisses: 0
 --- !u!1 &1744988020
 GameObject:
   m_ObjectHideFlags: 0
@@ -14511,9 +14522,9 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1791317650}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 280, y: -45}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 250, y: 90}
   m_Pivot: {x: 1, y: 0.5}
 --- !u!114 &1752068544
@@ -14986,7 +14997,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1759085438
 RectTransform:
   m_ObjectHideFlags: 0
@@ -15457,6 +15468,7 @@ MonoBehaviour:
   enemyShotSprite: {fileID: 6312761924829745431, guid: d4839a9c1faf482c996c9137b6c60a51, type: 3}
   enemyReactionTime: 2.9
   enemyMissChance: 0.325
+  guaranteedOpeningMisses: 0
 --- !u!1 &1798289923
 GameObject:
   m_ObjectHideFlags: 0
@@ -16017,6 +16029,7 @@ MonoBehaviour:
   enemyShotSprite: {fileID: -3396330687701969203, guid: 20c0d5c5005d4323b196be864b3aecad, type: 3}
   enemyReactionTime: 3.2
   enemyMissChance: 0.37
+  guaranteedOpeningMisses: 0
 --- !u!1 &1832424789
 GameObject:
   m_ObjectHideFlags: 0
@@ -16549,7 +16562,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1941301948
 RectTransform:
   m_ObjectHideFlags: 0
@@ -17325,6 +17338,7 @@ MonoBehaviour:
   enemyShotSprite: {fileID: 0}
   enemyReactionTime: 99
   enemyMissChance: 1
+  guaranteedOpeningMisses: 0
 --- !u!4 &2017490872
 Transform:
   m_ObjectHideFlags: 0
@@ -17631,9 +17645,9 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 693152449}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 100, y: -62.5}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 125, y: 125}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2023224908
@@ -18259,7 +18273,7 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2119132804}
-  m_LocalRotation: {x: -0, y: -0, z: 0.013046871, w: 0.99991494}
+  m_LocalRotation: {x: -0, y: -0, z: 0.012802748, w: 0.9999181}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -18436,9 +18450,9 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1798289924}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 497.5, y: -55}
   m_SizeDelta: {x: 270, y: 90}
   m_Pivot: {x: 1, y: 0.5}
 --- !u!114 &2143724574

@@ -446,14 +446,29 @@ public partial class RoundController : MonoBehaviour
         if (kb.fKey.wasPressedThisFrame)
             OnFireClicked();
         if (kb.spaceKey.wasPressedThisFrame)
-            TryContinueSeriesHotkey();
+            TryContinueRoundHotkey();
 #if UNITY_EDITOR
         if (kb.aKey.wasPressedThisFrame && !IsEditorTextInputFocused())
             ToggleHitboxDebug();
         if (kb.eKey.wasPressedThisFrame && !IsEditorTextInputFocused())
             ToggleTimingDebug();
+        if (kb.qKey.wasPressedThisFrame && !IsEditorTextInputFocused())
+            CycleWaypointSelection();
 #endif
     }
+
+#if UNITY_EDITOR
+    private void CycleWaypointSelection()
+    {
+        waypointSelection = waypointSelection switch
+        {
+            AimTrajectory.WaypointSelection.OppositeQuadrants => AimTrajectory.WaypointSelection.LegacyQuadrants,
+            AimTrajectory.WaypointSelection.LegacyQuadrants => AimTrajectory.WaypointSelection.ClockFace,
+            _ => AimTrajectory.WaypointSelection.OppositeQuadrants
+        };
+        Debug.Log($"Waypoint Selection: {waypointSelection}", this);
+    }
+#endif
 
     private void AutoBindSceneRefs()
     {

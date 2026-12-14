@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{{ PRODUCT_NAME }}}</title>
+  <style>
+    body { margin: 0; background: #211610; color: #fff3dc; font: 16px/1.5 system-ui, sans-serif; }
+    [hidden] { display: none !important; }
+    #unity-canvas { display: block; width: 100vw; height: 100dvh; }
+    .overlay { position: fixed; inset: 0; display: grid; place-items: center; overflow: auto; }
+    .panel { box-sizing: border-box; width: min(100% - 24px, 30rem); padding: 1.25rem;
+      background: #302017; border: 1px solid #aa7c52; border-radius: 0.5rem; }
+    h1 { margin: 0; font-size: 1.25rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    button { font: inherit; padding: 0.5rem 0.75rem; cursor: pointer; color: inherit;
+      background: #432d20; border: 1px solid #d5ab73; border-radius: 0.25rem; }
+    button:focus-visible { outline: 2px solid #fff3dc; outline-offset: 3px; }
+    progress { width: 100%; accent-color: #d5ab73; }
+  </style>
+</head>
+<body>
+  <canvas id="unity-canvas" width="{{{ WIDTH }}}" height="{{{ HEIGHT }}}" tabindex="-1" hidden></canvas>
+  <div class="overlay" id="leaderboard-choice" hidden>
+    <section class="panel" aria-labelledby="choice-title">
+      <h1 id="choice-title">Online leaderboards</h1>
+      <p>Online leaderboards send a game-generated player ID to our Cloudflare service. When you post a score, the service also receives your nickname and score and displays them on the leaderboard.</p>
+      <div class="actions">
+        <button id="play-offline" type="button">Play offline</button>
+        <button id="enable-leaderboards" type="button">Enable online leaderboards</button>
+      </div>
+    </section>
+  </div>
+  <div class="overlay" id="unity-loading" hidden>
+    <div class="panel" role="status">
+      <p id="loading-status">Loading game…</p>
+      <progress id="loading-progress" aria-label="Loading game" max="1" value="0"></progress>
+    </div>
+  </div>
+  <script>
+    const preferenceKey = "qdg2.newgrounds.onlineLeaderboards.v1";
+    const choice = document.getElementById("leaderboard-choice");
+    const canvas = document.getElementById("unity-canvas");
+    const loading = document.getElementById("unity-loading");
+    const progressBar = document.getElementById("loading-progress");
+
+    window.qdg2NewgroundsOnlineLeaderboards = false;
+    window.hideUnityLoadingBar = function () { loading.hidden = true; };
+    canvas.addEventListener("contextmenu", event => event.preventDefault());
+
+    function showLoadError(message) {
+      loading.hidden = false;
+      progressBar.hidden = true;
+      document.getElementById("loading-status").textContent = message;
+    }
+
+    function startGame(preference) {
+      window.qdg2NewgroundsOnlineLeaderboards = preference === "online";
+      choice.hidden = true;
+      canvas.hidden = false;
+      loading.hidden = false;
+
+      const buildUrl = "Build";
+      const config = {
+        dataUrl: buildUrl + "/{{{ DATA_FILENAME }}}",
+        frameworkUrl: buildUrl + "/{{{ FRAMEWORK_FILENAME }}}",
+        codeUrl: buildUrl + "/{{{ CODE_FILENAME }}}",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+        productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+        productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}}
+      };
+      const script = document.createElement("script");
+      script.src = buildUrl + "/{{{ LOADER_FILENAME }}}";
+      script.onload = () => {
+        createUnityInstance(canvas, config, progress => { progressBar.value = progress; })
+          .then(() => { setTimeout(window.hideUnityLoadingBar, 12000); })
+          .catch(error => {
+            console.error(error);
+            showLoadError("The game could not start. Reload the page to try again.");
+          });
+      };
+      script.onerror = () => showLoadError("The game could not load. Reload the page to try again.");
+      document.body.appendChild(script);
+    }
+
+    function choose(preference) {
+      try { localStorage.setItem(preferenceKey, preference); } catch { /* Use the choice for this visit. */ }
+      startGame(preference);
+    }
+
+    let preference;
+    try { preference = localStorage.getItem(preferenceKey); } catch { /* Ask when storage is blocked. */ }
+    if (preference === "online" || preference === "offline") {
+      startGame(preference);
+    } else {
+      document.getElementById("play-offline").onclick = () => choose("offline");
+      document.getElementById("enable-leaderboards").onclick = () => choose("online");
+      choice.hidden = false;
+    }
+  </script>
+</body>
+</html>

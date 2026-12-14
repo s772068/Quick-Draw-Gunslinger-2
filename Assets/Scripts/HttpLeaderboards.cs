@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Runtime.InteropServices;
 using System.Text;
 using UnityEngine;
 using UnityEngine.Networking;
@@ -19,6 +20,23 @@ public class HttpLeaderboards : MonoBehaviour
     public static HttpLeaderboards Instance { get; private set; }
     public static event Action<string, bool> DeliveryCompleted;
 
+#if UNITY_WEBGL && !UNITY_EDITOR && NEWGROUNDS
+    [DllImport("__Internal")]
+    private static extern int Newgrounds_OnlineLeaderboardsEnabled();
+#endif
+
+    public static bool OnlineAccessAllowed
+    {
+        get
+        {
+#if UNITY_WEBGL && !UNITY_EDITOR && NEWGROUNDS
+            return Newgrounds_OnlineLeaderboardsEnabled() != 0;
+#else
+            return true;
+#endif
+        }
+    }
+
     public static bool SupportsScoreSubmission
     {
         get
@@ -26,7 +44,7 @@ public class HttpLeaderboards : MonoBehaviour
 #if UNITY_EDITOR
             return false;
 #else
-            return true;
+            return OnlineAccessAllowed;
 #endif
         }
     }
@@ -66,6 +84,9 @@ public class HttpLeaderboards : MonoBehaviour
 
     public static void QueueCityClear(int cityIndex)
     {
+        if (!OnlineAccessAllowed)
+            return;
+
         QueueSavedRecords(cityIndex);
         PlayerPrefs.Save();
     }
@@ -226,6 +247,12 @@ public class HttpLeaderboards : MonoBehaviour
 
     public IEnumerator Submit(string board, int score, string name, Action<bool> completed = null)
     {
+        if (!OnlineAccessAllowed)
+        {
+            completed?.Invoke(false);
+            yield break;
+        }
+
         string nick = PlayerIdentity.SanitizeName(name);
         if (string.IsNullOrEmpty(nick))
         {
@@ -276,6 +303,12 @@ public class HttpLeaderboards : MonoBehaviour
 
     private IEnumerator LoadRoutine(string board, Action<YandexLeaderboards.BoardPage> callback)
     {
+        if (!OnlineAccessAllowed)
+        {
+            callback?.Invoke(new YandexLeaderboards.BoardPage(false, 0, null));
+            yield break;
+        }
+
         string url = BaseUrl + "/boards/" + board + "?playerId=" + UnityWebRequest.EscapeURL(PlayerIdentity.PlayerId);
         using (UnityWebRequest req = UnityWebRequest.Get(url))
         {

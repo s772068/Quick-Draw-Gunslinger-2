@@ -545,6 +545,8 @@ public class MainMenuController : MonoBehaviour
 
     private static string FormatCachedBoard(string board, bool money)
     {
+        if (!HttpLeaderboards.OnlineAccessAllowed)
+            return LocalizationTables.Get("leaderboard_unavailable");
         if (!LeaderboardCache.TryGet(board, out YandexLeaderboards.BoardPage page))
             return LocalizationTables.Get("leaderboard_loading");
         if (!page.Ok)
