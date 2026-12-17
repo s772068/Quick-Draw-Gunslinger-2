@@ -9,7 +9,7 @@ public class GunDefinition : MonoBehaviour
     [Tooltip("Radius of the crosshair path around the enemy (UI units).")]
     public float aimRadius = 300f;
 
-    [Tooltip("Random time from Pull until the crosshair first reaches MiddlePoint. X = min, Y = max.")]
+    [Tooltip("Time from Pull to the second pass (single pass for the lesson).")]
     public Vector2 timeToMiddleRange = new Vector2(2f, 3f);
 
     [Header("Crossfire shake")]
@@ -31,6 +31,12 @@ public class GunDefinition : MonoBehaviour
 
     [Header("First-person presentation")]
     public Sprite extendedSprite;
+    [Tooltip("Small equipment icon shown in the duel HUD.")]
+    public Sprite badge;
+
+    [Header("Duel")]
+    [Min(0), Tooltip("Zero allows continuous fire.")] public int shotsPerPull = 1;
+    [Min(0)] public float areaRadius;
     public float gunShakeAmount = 6f;
     public float gunShakeDuration = 0.18f;
     public float gunRecoilAmount = 28f;

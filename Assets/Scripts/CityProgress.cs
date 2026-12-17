@@ -11,9 +11,10 @@ public static class CityProgress
     private const string ProgressPrefix = "QDG2_";
 #endif
     private const string UnlockKey = ProgressPrefix + "UnlockCity";
-    private const string BestPrefix = ProgressPrefix + "Best_";
+    private const string SeasonPrefix = ProgressPrefix + HttpLeaderboards.Version + "_";
+    private const string BestPrefix = SeasonPrefix + "Best_";
     private const string StarsPrefix = ProgressPrefix + "Stars_";
-    private const string FastestKey = ProgressPrefix + "FastestMs";
+    private const string FastestKey = SeasonPrefix + "FastestMs";
 
 #if UNITY_EDITOR
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -21,7 +22,8 @@ public static class CityProgress
     {
         PlayerPrefs.DeleteKey(UnlockKey);
         PlayerPrefs.DeleteKey(FastestKey);
-        for (int city = 0; city < 3; city++)
+        PlayerPrefs.DeleteKey(RichestKey);
+        for (int city = 0; city <= WorldRun.LastCity; city++)
         {
             PlayerPrefs.DeleteKey(BestPrefix + city);
             PlayerPrefs.DeleteKey(StarsPrefix + city);
@@ -31,7 +33,7 @@ public static class CityProgress
 
     public static int HighestUnlockedCity
     {
-        get => Mathf.Clamp(PlayerPrefs.GetInt(UnlockKey, 0), 0, 2);
+        get => Mathf.Clamp(PlayerPrefs.GetInt(UnlockKey, 0), 0, WorldRun.LastCity);
         private set => PlayerPrefs.SetInt(UnlockKey, value);
     }
 
@@ -47,7 +49,12 @@ public static class CityProgress
         return v;
     }
 
-    private const string RichestKey = ProgressPrefix + "BestRun";
+    private const string RichestKey = SeasonPrefix + "BestRun";
+
+    // Legacy values remain available for permanent progress, never for submission.
+    public static int LifetimeBestRun => Mathf.Max(BestRun, PlayerPrefs.GetInt(ProgressPrefix + "BestRun"));
+    public static bool HasClearedCity(int city) =>
+        GetBestDollars(city) > 0 || PlayerPrefs.GetInt(ProgressPrefix + "Best_" + city) > 0;
 
     public static int BestRun => PlayerPrefs.GetInt(RichestKey, 0);
 
@@ -68,12 +75,16 @@ public static class CityProgress
         if (stars > prevStars)
             PlayerPrefs.SetInt(StarsPrefix + cityIndex, stars);
 
-        int ms = Mathf.Max(0, Mathf.RoundToInt(bestFactTimeSeconds * 1000f));
-        int prevFast = GetFastestMs();
-        if (prevFast < 0 || ms < prevFast)
-            PlayerPrefs.SetInt(FastestKey, ms);
+        // No reaction time was measured if the city ended before the first bell.
+        if (bestFactTimeSeconds > 0f && bestFactTimeSeconds < float.MaxValue)
+        {
+            int ms = Mathf.RoundToInt(bestFactTimeSeconds * 1000f);
+            int prevFast = GetFastestMs();
+            if (prevFast < 0 || ms < prevFast)
+                PlayerPrefs.SetInt(FastestKey, ms);
+        }
 
-        if (cityIndex >= HighestUnlockedCity && cityIndex < 2)
+        if (cityIndex >= HighestUnlockedCity && cityIndex < WorldRun.LastCity)
             HighestUnlockedCity = cityIndex + 1;
 
 #if !UNITY_EDITOR
@@ -84,39 +95,97 @@ public static class CityProgress
 
 internal static class WorldRun
 {
-    internal enum Stage { Menu, Map, Duel, Shop, Result }
-    internal enum Item { BaseUpgrade, NewGun, NewUpgrade, Armor }
+    internal enum Stage { Menu, Map, Duel, Shop, Result, Range }
+    internal enum Item { BaseUpgrade, NewGun, NewUpgrade, Armor, Twin, Eagle, Storm, Worn, Feint }
 
-    internal const int LastCity = 2;
+    internal const int LastCity = 11;
     internal static Stage Current { get; set; }
     internal static int City { get; private set; }
     internal static int SecuredCities { get; private set; }
     internal static bool CanReopenShop => Current == Stage.Map && SecuredCities > 0 && City == SecuredCities;
+    internal static int PendingChapter { get; private set; }
+    private static bool falconSpent;
+    internal static bool FalconEquipped => Current == Stage.Duel && Equipped == Item.Eagle;
+    internal static bool FalconCharged => FalconEquipped && !falconSpent;
+    internal static void ReadChapter() => PendingChapter = 0;
     internal static int NetWorth { get; private set; }
+    internal static int PreviousBest { get; private set; }
+    internal static int GangOffset { get; private set; }
+    internal static int LostToGang { get; set; } = -1;
+    internal static string LostToLeader { get; set; }
     internal static bool Defeated { get; private set; }
-    private static bool _baseUpgrade, _newGun, _newUpgrade, _armor;
+    // The result view lives in MainMenu, after the duel scene has been unloaded.
+    internal static bool FalseStart { get; private set; }
+    internal static bool MissHintShown { get; set; }
+    internal static int LostDollars { get; private set; }
+    internal static string OpponentId { get; private set; }
+    internal static Sprite Opponent { get; private set; }
+    internal static Sprite Scenery { get; private set; }
+    private static readonly System.Collections.Generic.HashSet<Item> Inventory = new();
+    internal static Item Equipped { get; private set; } = Item.Worn;
+    internal static bool IsGun(Item item) =>
+        item is Item.Worn or Item.Twin or Item.Eagle or Item.Storm or Item.NewGun;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void Reset() => Current = Stage.Menu;
-
-    internal static void Begin()
+    private static void Reset()
     {
-        City = SecuredCities = NetWorth = 0;
-        _baseUpgrade = _newGun = _newUpgrade = _armor = false;
+        Current = Stage.Menu;
+        GangOffset = Random.Range(0, 64);
+    }
+
+    internal static void Begin(int city = 0)
+    {
+        City = SecuredCities = city;
+        NetWorth = 0;
+        GangOffset = (GangOffset + 17) % 64;
+        LostToGang = -1;
+        LostToLeader = null;
+        Inventory.Clear();
+        PendingChapter = 0;
+        falconSpent = false;
+        Equipped = Item.Worn;
         Defeated = false;
+        FalseStart = false;
+        MissHintShown = false;
+        LostDollars = 0;
+        OpponentId = null;
+        ClearResultArt();
         Current = Stage.Map;
+    }
+
+    internal static void ClearResultArt()
+    {
+        Opponent = null;
+        Scenery = null;
+    }
+
+    internal static void Lose(int dollars, bool early, RoundDefinition opponent, Sprite background)
+    {
+        LostDollars = dollars;
+        FalseStart = early;
+        OpponentId = opponent != null ? opponent.enemyId : null;
+        Opponent = opponent != null ? opponent.enemySprite : null;
+        Scenery = background;
+        Finish(defeated: true);
     }
 
     internal static void CompleteCity(int dollars)
     {
         NetWorth += dollars;
         SecuredCities = City + 1;
+        PendingChapter = SecuredCities % 2 == 0 ? SecuredCities : 0;
+        falconSpent = false;
+        if (SecuredCities == 6)
+        {
+            Inventory.Add(Item.Eagle);
+            Equipped = Item.Eagle;
+        }
         if (City == LastCity)
             Finish();
         else
         {
             City++;
-            Current = Stage.Shop;
+            Current = Stage.Map;
         }
     }
 
@@ -124,52 +193,54 @@ internal static class WorldRun
     {
         Defeated = defeated;
         Current = Stage.Result;
+        PreviousBest = CityProgress.BestRun;
         CityProgress.RecordRun(NetWorth);
     }
 
-    internal static bool HasItem(Item item) => item switch
-    {
-        Item.BaseUpgrade => _baseUpgrade,
-        Item.NewGun => _newGun,
-        Item.NewUpgrade => _newUpgrade,
-        Item.Armor => _armor,
-        _ => false
-    };
+    internal static bool HasItem(Item item) => item == Item.Worn || Inventory.Contains(item);
 
     internal static int Price(Item item) => item switch
     {
         Item.Armor => 300,
-        Item.BaseUpgrade => 600,
-        Item.NewGun => 1500,
-        Item.NewUpgrade => 750,
+        Item.Feint => 150,
+        Item.BaseUpgrade => 450,
+        Item.Twin => 850,
+        Item.Storm => 1850,
+        Item.NewGun => 3400,
+        Item.NewUpgrade => 1150,
         _ => 0
     };
 
-    internal static bool CanBuy(Item item) => Current == Stage.Shop && Price(item) > 0 && NetWorth >= Price(item) &&
-        !HasItem(item) && (item != Item.BaseUpgrade || !_newGun) && (item != Item.NewUpgrade || _newGun);
+    internal static bool CanBuy(Item item) => Current == Stage.Shop && Price(item) > 0 &&
+        NetWorth >= Price(item) && !HasItem(item) && (item != Item.NewUpgrade || HasItem(Item.NewGun));
 
     internal static void Buy(Item item)
     {
-        if (!CanBuy(item))
-            return;
-        NetWorth -= Price(item);
-        switch (item)
+        if (CanBuy(item))
         {
-            case Item.BaseUpgrade: _baseUpgrade = true; break;
-            case Item.NewGun: _newGun = true; break;
-            case Item.NewUpgrade: _newUpgrade = true; break;
-            case Item.Armor: _armor = true; break;
+            NetWorth -= Price(item);
+            Inventory.Add(item);
         }
+        if (Current == Stage.Shop && HasItem(item) && IsGun(item))
+            Equipped = item;
     }
 
-    internal static bool HasArmorCharge => Current == Stage.Duel && _armor;
+    internal static bool HasArmorCharge => Current == Stage.Duel && HasItem(Item.Armor);
+    internal static bool HasFeint => Current == Stage.Duel && HasItem(Item.Feint);
+    internal static bool UseFeint() => HasFeint && Inventory.Remove(Item.Feint);
 
     internal static bool TryAbsorbHit()
     {
+        // Spend the renewable charge first. A purchased vest carries over.
+        if (FalconCharged)
+        {
+            falconSpent = true;
+            return true;
+        }
         if (!HasArmorCharge)
             return false;
 
-        _armor = false;
+        Inventory.Remove(Item.Armor);
         return true;
     }
 }
@@ -200,7 +271,7 @@ public class CityRun
 
     public void Restore(int cityIndex, int roundNumber, int runDollars, float bestFactTime)
     {
-        CityIndex = Mathf.Clamp(cityIndex, 0, 2);
+        CityIndex = Mathf.Clamp(cityIndex, 0, WorldRun.LastCity);
         RoundNumber = Mathf.Clamp(roundNumber, 1, 5);
         RunDollars = Mathf.Max(0, runDollars);
         LastRoundDollars = 0;
@@ -219,12 +290,12 @@ public class CityRun
         BestFactTime = float.MaxValue;
     }
 
-    public void RegisterWin(float factTimeSeconds)
+    public void RegisterWin(float factTimeSeconds, int dollars)
     {
         LastFactTime = Mathf.Max(0f, factTimeSeconds);
         if (LastFactTime < BestFactTime)
             BestFactTime = LastFactTime;
-        LastRoundDollars = ScoreSystem.RoundDollars(RoundNumber, LastFactTime);
+        LastRoundDollars = Mathf.Max(0, dollars);
         RunDollars += LastRoundDollars;
     }
 

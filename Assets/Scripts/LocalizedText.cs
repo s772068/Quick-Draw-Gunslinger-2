@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 /// <summary>
 /// Binds a UI Text / TMP_Text to a Unity Localization Tables key (UI collection).
-/// Hint D/P/F stay unlocalized.
+/// Hint D/R/F stay unlocalized.
 /// </summary>
 [DisallowMultipleComponent]
 public class LocalizedText : MonoBehaviour

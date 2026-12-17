@@ -79,7 +79,7 @@ Shader "UI/AimDimHole"
             fixed4 _TextureSampleAdd;
             float4 _ClipRect;
             float4 _MainTex_ST;
-            float4 _HoleCenter;   // xy = local UI position of hole center
+            float4 _HoleCenter;   // xy and zw coincide for a single sight
             float _HoleRadius;    // local UI units
             float _HoleSoftness;  // local UI units
 
@@ -108,7 +108,7 @@ Shader "UI/AimDimHole"
                 clip(color.a - 0.001);
                 #endif
 
-                float dist = distance(IN.localPos, _HoleCenter.xy);
+                float dist = min(distance(IN.localPos, _HoleCenter.xy), distance(IN.localPos, _HoleCenter.zw));
                 float hole = smoothstep(_HoleRadius, _HoleRadius + max(_HoleSoftness, 0.0001), dist);
                 color.a *= hole;
 

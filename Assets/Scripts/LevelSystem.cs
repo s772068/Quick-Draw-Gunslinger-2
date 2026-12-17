@@ -80,15 +80,14 @@ public class LevelSystem : MonoBehaviour
         return levels[index];
     }
 
-    public static string CityBoardId(int levelIndex)
+    internal static readonly string[] Cities =
     {
-        switch (levelIndex)
-        {
-            case 1: return "deadwell";
-            case 2: return "ravenrock";
-            default: return "drycreek";
-        }
-    }
+        "drycreek", "deadwell", "ravenrock", "copperpit", "redrail", "bluefalls",
+        "windranch", "silverpeak", "santabella", "riverbend", "blackgold", "goldcrest"
+    };
+
+    public static string CityBoardId(int levelIndex) =>
+        levelIndex >= 0 && levelIndex < Cities.Length ? Cities[levelIndex] : Cities[0];
 }
 
 public class LevelDefinition : MonoBehaviour
@@ -96,6 +95,7 @@ public class LevelDefinition : MonoBehaviour
     public string cityId = "drycreek";
     public string displayNameEn = "Dry Creek";
     public string displayNameRu = "Сухой Ручей";
+    public Sprite townIcon;
     public Sprite backgroundHorizontal;
     public Sprite backgroundVertical;
     [Tooltip("Random delay before the bell rings (seconds). X = min, Y = max.")]
@@ -192,11 +192,7 @@ public class ScoreSystem : MonoBehaviour
             Instance = null;
     }
 
-    public static int RoundDollars(int roundNumber, float factTimeSeconds)
-    {
-        float t = Mathf.Max(0.01f, factTimeSeconds);
-        return Mathf.RoundToInt((roundNumber / t) * 100f);
-    }
+    public static int MaxBounty(int cityIndex) => 100 + 20 * cityIndex;
 
     public int StarsForTotal(int totalDollars)
     {

@@ -13,6 +13,22 @@ var YandexGamesLib = {
         return (typeof window !== "undefined" && window.ysdk) ? 1 : 0;
     },
 
+    Qdg_IsMobileDevice__proxy: "sync",
+    Qdg_IsMobileDevice: function () {
+        var info = window.ysdk && window.ysdk.deviceInfo;
+        if (info) {
+            if (info.type === "desktop") return 0;
+            if (info.type === "mobile" || info.type === "tablet") return 1;
+            if ((typeof info.isMobile === "function" && info.isMobile()) ||
+                (typeof info.isTablet === "function" && info.isTablet())) return 1;
+        }
+        // A desktop browser may expose a touchscreen even with no touch input.
+        var nav = window.navigator;
+        var tablet = nav.platform === "MacIntel" && nav.maxTouchPoints > 1;
+        return tablet || /Android|iPhone|iPad|iPod|Mobile/i.test(nav.userAgent) ||
+            (nav.userAgentData && nav.userAgentData.mobile) ? 1 : 0;
+    },
+
     YandexGames_GetLanguage__proxy: "sync",
     YandexGames_GetLanguage: function (buffer, bufferSize) {
         var lang = "en";

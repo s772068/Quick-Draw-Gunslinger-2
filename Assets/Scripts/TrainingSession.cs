@@ -7,7 +7,7 @@ public static class TrainingSession
 {
     public const string FirstLaunchKey = "QDG2_FirstLaunch";
     public const string PendingKey = "QDG2_TrainingPending";
-    public const int TrainingLevelIndex = 3;
+    public const int TrainingLevelIndex = WorldRun.LastCity + 1;
 
     private static bool _simulateFirstLaunch;
     private static bool _simulationUsed;

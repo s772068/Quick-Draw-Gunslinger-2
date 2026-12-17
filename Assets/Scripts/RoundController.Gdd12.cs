@@ -1,43 +1,23 @@
-using System;
 using System.Collections;
 using System.Collections.Generic;
-using TMPro;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-/// <summary>
-/// GDD 1.2 training mode: overlay modals, fixed balance, always-hit, no ads/enemy.
-/// </summary>
 public partial class RoundController
 {
-    private enum TrainingAllow
-    {
-        None,
-        Ok,
-        Draw,
-        Pull,
-        Fire
-    }
+    private enum TrainingAllow { None, Draw, Pull, Fire }
 
     private bool _trainingActive;
     private bool _trainingSilent;
     private bool _trainingFrozen;
-    private bool _trainingStopAtMiddle;
     private bool _trainingAwaitingMiddle;
-    private TrainingAllow _trainingAllowed = TrainingAllow.None;
-    private Coroutine _trainingRoutine;
-
-    private GameObject _trainingRoot;
-    private TrainingShadeGraphic _trainingOverlay;
-    private readonly Vector3[] _trainingHighlightCorners = new Vector3[4];
-    private Func<GameObject> _findTrainingHighlight;
-    private GameObject _trainingModal;
-    private TMP_Text _trainingBody;
-    private string _trainingBodyKey;
-    private Button _trainingOk;
-    private Button _trainingRetry;
-    private Button _trainingReady;
+    private bool _lessonComplete;
+    private bool _repeatLesson;
+    private TrainingAllow _trainingAllowed;
+    private const float LessonCueSeconds = 1.5f;
+    private Image _lessonShade;
+    private Text _litWait;
+    private float _lessonWaitStart, _lessonActionStart;
 
     private void BindGdd12Training()
     {
@@ -49,7 +29,7 @@ public partial class RoundController
 
         _trainingActive = true;
         _trainingSilent = TrainingSession.SilentModals;
-        EnsureTrainingUi();
+
         ApplyTrainingLevelPresentation();
     }
 
@@ -105,48 +85,44 @@ public partial class RoundController
 
     private void EnterTrainingInsteadOfRoundStart()
     {
-        SetPanelActive(roundStartPanel, false);
-        SetPanelActive(roundFinishPanel, false);
-        SetPanelActive(roundWinPanel, false);
-        SetPanelActive(roundLosePanel, false);
-        SetPanelActive(levelCompletePanel, false);
-        HideSeriesOverlays();
-        SetPanelActive(bottomPanel, true);
-        SetPanelActive(pauseMenuRoot, false);
-
-        if (_trainingRoutine != null)
-            StopCoroutine(_trainingRoutine);
-        _trainingRoutine = StartCoroutine(TrainingSequenceRoutine());
+        StartCoroutine(TrainingSequenceRoutine());
     }
 
     private IEnumerator TrainingSequenceRoutine()
     {
         while (true)
         {
+            _lessonComplete = _repeatLesson = false;
             yield return PlayTrainingAttempt();
-            bool retry = false;
-            yield return ShowTrainingHitModal(() => retry = true);
-            if (!retry)
-                break;
-
+            while (TrainingPaused)
+                yield return null;
+            _lessonComplete = true;
+            TrainingSession.IsFirstLaunch = false;
+            while (!_repeatLesson)
+                yield return null;
             _trainingSilent = true;
         }
+    }
 
-        _trainingRoutine = null;
-        OnPauseExitClicked();
+    private void StartFirstDuel()
+    {
+        if (!_lessonComplete || TrainingPaused)
+            return;
+        TrainingSession.MarkCompletedAndExit();
+        MainMenuController.StartNewRun();
     }
 
     private IEnumerator PlayTrainingAttempt()
     {
-        _phase = Phase.WaitingToStart;
+        _phase = Phase.WaitingForBell;
         _bellFired = false;
         _trainingAllowed = TrainingAllow.None;
         _trainingFrozen = false;
-        _trainingStopAtMiddle = true;
         _trainingAwaitingMiddle = false;
         StopBellRoutine();
         StopCrossfireRoutine();
         StopEnemyRoutine();
+        BeginEncounter();
         StopGunFxRoutine();
         SetVisible(playerGun, false);
         SetVisible(crossfire != null ? crossfire.gameObject : null, false);
@@ -165,44 +141,12 @@ public partial class RoundController
 
         RefreshTrainingActions();
         RefreshMenuButtonInteractable();
-
-        _trainingFrozen = true;
-        if (_trainingSilent)
-        {
-            ShowTrainingOverlayOnly(FindBellHighlightTarget);
-        }
-        else
-        {
-            // Embedded strings are available while the localization tables load.
-            bool acknowledged = false;
-            void Acknowledge()
-            {
-                if (!TrainingPaused)
-                    acknowledged = true;
-            }
-
-            if (_trainingOk != null)
-                _trainingOk.onClick.AddListener(Acknowledge);
-            _trainingAllowed = TrainingAllow.Ok;
-            ShowTrainingModal(LocalizationTables.Keys.ModalWait, FindBellHighlightTarget,
-                showOk: true, showHitButtons: false);
-            while (!acknowledged)
-            {
-                if (Keyboard.current != null && Keyboard.current.enterKey.wasPressedThisFrame)
-                    Acknowledge();
-                yield return null;
-            }
-            if (_trainingOk != null)
-                _trainingOk.onClick.RemoveListener(Acknowledge);
-
-            HideTrainingModal();
-        }
-
-        while (TrainingPaused)
-            yield return null;
         WarmUpAudio();
         NoteLevelStartTime();
-        yield return TrainingWait(1.5f);
+        _lessonWaitStart = Time.time;
+        // The highlight and the bell use the same clock, including user and SDK pauses.
+        while (Time.time - _lessonWaitStart < 2f * LessonCueSeconds || TrainingPaused)
+            yield return null;
 
         _bellFired = true;
         _phase = Phase.BellShown;
@@ -211,110 +155,110 @@ public partial class RoundController
         LogLevelStartToBell();
         PlaySfx(sfxBell);
         SetBellState(fired: true);
-        // No enemy shoot loop in training.
-
-        BeginTrainingAction(
-            LocalizationTables.Keys.ModalDraw,
-            () => FindActionHighlightTarget(_drawActions, drawButton),
-            TrainingAllow.Draw);
         PlatformGameplay.Start();
+
+        _trainingAllowed = TrainingAllow.Draw;
+        _lessonActionStart = Time.time;
         while (_phase == Phase.BellShown)
             yield return null;
 
+        // The lesson has one bell and one Draw. Each opponent gets a separate
+        // guided Pull / Fire cycle. No campaign rewards or enemy timers run here.
+        while (_focus < _targets.Count)
+        {
+            yield return TrainingShot();
+            float elapsed = 0f;
+            while (elapsed < RewardDuration || TrainingPaused)
+            {
+                if (!TrainingPaused)
+                    elapsed += Time.unscaledDeltaTime;
+                AnimateImpact(Mathf.Clamp01(elapsed / RewardDuration));
+                yield return null;
+            }
+            if (_focus == _targets.Count - 1)
+                break;
+
+            _focus++;
+            _shotsUsed = 0;
+            FocusOpponent();
+            if (_gunAim != null)
+                _gunAim.SetAiming(false);
+            _phase = Phase.Drawn;
+        }
+        FinishRound(RoundOutcome.Win);
+        yield return TrainingWait(1.5f - RewardDuration);
+    }
+
+    private IEnumerator TrainingShot()
+    {
+        _trainingAllowed = TrainingAllow.Pull;
+        _lessonActionStart = Time.time;
         _trainingAwaitingMiddle = true;
-        BeginTrainingAction(
-            LocalizationTables.Keys.ModalPull,
-            () => FindActionHighlightTarget(_pullActions, pullButton),
-            TrainingAllow.Pull);
+        _trainingFrozen = !_trainingSilent && _focus == 0;
+        RefreshTrainingActions();
         while (_phase == Phase.Drawn)
             yield return null;
 
-        if (!_trainingSilent)
-        {
-            ShowTrainingModal(LocalizationTables.Keys.ModalAim,
-                null, showOk: false, showHitButtons: false);
+        _trainingAllowed = TrainingAllow.None;
+        if (_trainingFrozen)
             yield return TrainingWait(2f);
-        }
-
-        HideTrainingModal();
         _trainingFrozen = false;
-        while (_trainingAwaitingMiddle && (_phase == Phase.Aimed || _phase == Phase.AimedAfterMiss))
+        while (_trainingAwaitingMiddle && _phase == Phase.Aimed)
             yield return null;
-
         if (_phase == Phase.Aimed)
         {
-            BeginTrainingAction(
-                LocalizationTables.Keys.ModalFire,
-                () => FindActionHighlightTarget(_fireActions, fireButton),
-                TrainingAllow.Fire);
+            _trainingAllowed = TrainingAllow.Fire;
             while (_phase == Phase.Aimed)
                 yield return null;
         }
-
-        HideTrainingModal();
         _trainingAllowed = TrainingAllow.None;
-        _trainingFrozen = false;
-        yield return TrainingWait(1.5f);
     }
 
-    private void BeginTrainingAction(string bodyKey, Func<GameObject> findHighlight, TrainingAllow allow)
+    private void HitTrainingTarget()
     {
-        _trainingAllowed = allow;
-        _trainingFrozen = true;
-        RefreshTrainingActions();
-
-        if (_trainingSilent)
-            ShowTrainingOverlayOnly(findHighlight);
-        else
-            ShowTrainingModal(bodyKey, findHighlight, showOk: false, showHitButtons: false);
+        _phase = Phase.Impact;
+        _trainingAllowed = TrainingAllow.None;
+        _trainingAwaitingMiddle = false;
+        _targets[_focus].Lives = 0;
+        _targets[_focus].Struck = true;
+        SetCrossfireOnTarget(false);
+        SetVisible(crossfire.gameObject, false);
+        SetAimDim(false);
     }
 
-    private IEnumerator ShowTrainingHitModal(Action requestRetry)
+    private void ShowLessonCues(bool visible)
     {
-        while (TrainingPaused)
-            yield return null;
-
-        ShowTrainingModal(
-            LocalizationTables.Keys.ModalHit,
-            null,
-            showOk: false,
-            showHitButtons: true);
-        _trainingFrozen = true;
-        _trainingAllowed = TrainingAllow.None;
-
-        bool retry = false;
-        bool ready = false;
-        void OnRetry()
+        var wait = gallery.Get<Text>("Top/Wait/Text");
+        if (_lessonShade == null)
         {
-            if (!TrainingPaused)
-                retry = true;
+            var shade = new GameObject("BellFocus", typeof(RectTransform), typeof(Image));
+            shade.layer = gallery.gameObject.layer;
+            _lessonShade = shade.GetComponent<Image>();
+            _lessonShade.raycastTarget = false;
+            gallery.AttachFullScreen(_lessonShade.rectTransform);
+            // Only the lettering stays at full brightness, even on a wide display.
+            _litWait = Instantiate(wait, _lessonShade.transform, false);
+            _litWait.rectTransform.anchorMin = _litWait.rectTransform.anchorMax = Vector2.one * .5f;
+            _litWait.raycastTarget = false;
         }
 
-        void OnReady()
+        float elapsed = Time.time - _lessonWaitStart;
+        bool waiting = _phase == Phase.WaitingForBell;
+        bool dark = visible && waiting && elapsed < LessonCueSeconds;
+        _lessonShade.gameObject.SetActive(dark);
+        if (dark)
         {
-            if (!TrainingPaused)
-                ready = true;
+            float fade = Mathf.SmoothStep(0f, 1f, (LessonCueSeconds - elapsed) / .16f);
+            _lessonShade.color = new Color(0f, 0f, 0f, .72f * fade);
+            _litWait.text = wait.text;
+            _litWait.rectTransform.sizeDelta = wait.rectTransform.rect.size;
+            _litWait.rectTransform.position = wait.rectTransform.position;
         }
-
-        if (_trainingRetry != null)
-            _trainingRetry.onClick.AddListener(OnRetry);
-
-        if (_trainingReady != null)
-            _trainingReady.onClick.AddListener(OnReady);
-
-        while ((!retry && !ready) || TrainingPaused)
-            yield return null;
-
-        if (_trainingRetry != null)
-            _trainingRetry.onClick.RemoveListener(OnRetry);
-        if (_trainingReady != null)
-            _trainingReady.onClick.RemoveListener(OnReady);
-
-        HideTrainingModal();
-        _trainingFrozen = false;
-
-        if (retry && !ready)
-            requestRetry();
+        float t = Mathf.Clamp01((elapsed - LessonCueSeconds) / LessonCueSeconds);
+        wait.rectTransform.localScale = Vector3.one * (waiting ? 1f + .045f * (1f - Mathf.Cos(4f * Mathf.PI * t)) : 1f);
+        float pulse = 1f + .055f * (1f - Mathf.Cos(2f * Mathf.PI * (Time.time - _lessonActionStart)));
+        gallery.Part("Controls/Draw").localScale = Vector3.one * (_phase == Phase.BellShown ? pulse : 1f);
+        _pullView.localScale = Vector3.one * (_focus == 0 && _phase == Phase.Drawn ? pulse : 1f);
     }
 
     private void NotifyTrainingLeftToMenu()
@@ -370,166 +314,5 @@ public partial class RoundController
         if (!_trainingActive || !_trainingAwaitingMiddle)
             return;
         _trainingAwaitingMiddle = false;
-        // Keep phase Aimed; freeze aim by stopping loop caller.
-    }
-
-    private void EnsureTrainingUi()
-    {
-        if (_trainingRoot != null)
-            return;
-
-        var canvas = FindFirstObjectByType<Canvas>();
-        Transform hud = canvas != null ? canvas.transform.Find("HUD") : null;
-        hud ??= bottomPanel != null ? bottomPanel.transform.parent : canvas?.transform;
-        _trainingRoot = SceneUiFactory.EnsureTrainingRoot(hud);
-        if (_trainingRoot == null)
-            return;
-
-        Transform modal = _trainingRoot.transform.Find("Modal");
-        _trainingModal = modal.gameObject;
-        Transform panel = modal.Find("Panel");
-        _trainingBody = panel.Find("Body").GetComponent<TMP_Text>();
-        _trainingOk = panel.Find("Ok").GetComponent<Button>();
-        _trainingRetry = panel.Find("Retry").GetComponent<Button>();
-        _trainingReady = panel.Find("Ready").GetComponent<Button>();
-
-        var overlayGo = new GameObject("Overlay", typeof(RectTransform), typeof(CanvasRenderer), typeof(TrainingShadeGraphic));
-        overlayGo.transform.SetParent(_trainingRoot.transform, false);
-        overlayGo.transform.SetAsFirstSibling();
-        _trainingOverlay = overlayGo.GetComponent<TrainingShadeGraphic>();
-        _trainingOverlay.rectTransform.anchorMin = Vector2.zero;
-        _trainingOverlay.rectTransform.anchorMax = Vector2.one;
-        _trainingOverlay.rectTransform.offsetMin = Vector2.zero;
-        _trainingOverlay.rectTransform.offsetMax = Vector2.zero;
-        _trainingOverlay.color = new Color32(0, 0, 0, 200);
-
-        RaiseMenuAndSoundAboveTraining(hud);
-    }
-
-    private void RaiseMenuAndSoundAboveTraining(Transform hud)
-    {
-        Transform top = hud.Find("TopPanel");
-        if (top != null)
-            top.SetAsLastSibling();
-        if (_trainingRoot != null)
-            _trainingRoot.transform.SetAsLastSibling();
-        if (top != null)
-            top.SetAsLastSibling();
-    }
-
-    private void ShowTrainingOverlayOnly(Func<GameObject> findHighlight)
-    {
-        EnsureTrainingUi();
-        if (_trainingRoot == null)
-            return;
-        _trainingRoot.SetActive(true);
-        if (_trainingModal != null)
-            _trainingModal.SetActive(false);
-        _findTrainingHighlight = findHighlight;
-        RefreshTrainingShade();
-        RaiseMenuAndSoundAboveTraining(_trainingRoot.transform.parent);
-    }
-
-    private void ShowTrainingModal(string bodyKey, Func<GameObject> findHighlight, bool showOk, bool showHitButtons)
-    {
-        EnsureTrainingUi();
-        if (_trainingRoot == null)
-            return;
-
-        _trainingBodyKey = bodyKey;
-
-        if (_trainingOk != null)
-        {
-            _trainingOk.interactable = !TrainingPaused;
-            _trainingOk.gameObject.SetActive(showOk);
-        }
-
-        if (_trainingRetry != null)
-            _trainingRetry.gameObject.SetActive(showHitButtons);
-
-        if (_trainingReady != null)
-            _trainingReady.gameObject.SetActive(showHitButtons);
-
-        RefreshTrainingLocalizedText();
-        if (_trainingModal != null)
-            _trainingModal.SetActive(true);
-        _trainingRoot.SetActive(true);
-        _findTrainingHighlight = findHighlight;
-        RefreshTrainingShade();
-        RaiseMenuAndSoundAboveTraining(_trainingRoot.transform.parent);
-    }
-
-    private void HideTrainingModal()
-    {
-        _trainingBodyKey = null;
-        _findTrainingHighlight = null;
-        if (_trainingRoot != null)
-            _trainingRoot.SetActive(false);
-    }
-
-    private void RefreshTrainingLocalizedText()
-    {
-        if (_trainingBody != null && !string.IsNullOrEmpty(_trainingBodyKey))
-            _trainingBody.text = LocalizationTables.Get(_trainingBodyKey);
-        SetButtonLabel(_trainingOk, LocalizationTables.Keys.Ok);
-        SetButtonLabel(_trainingRetry, LocalizationTables.Keys.TrainingRetry);
-        SetButtonLabel(_trainingReady, LocalizationTables.Keys.TrainingReady);
-    }
-
-    private void RefreshTrainingShade()
-    {
-        if (_trainingOverlay == null || !_trainingOverlay.gameObject.activeInHierarchy)
-            return;
-
-        var target = _findTrainingHighlight?.Invoke()?.transform as RectTransform;
-        if (target == null || !target.gameObject.activeInHierarchy)
-        {
-            _trainingOverlay.SetHighlight(default);
-            return;
-        }
-
-        // Measure the live button each frame so the cutout follows changes of orientation.
-        target.GetWorldCorners(_trainingHighlightCorners);
-        var overlay = _trainingOverlay.rectTransform;
-        Vector2 min = overlay.InverseTransformPoint(_trainingHighlightCorners[0]);
-        Vector2 max = min;
-        foreach (Vector3 corner in _trainingHighlightCorners)
-        {
-            Vector2 point = overlay.InverseTransformPoint(corner);
-            min = Vector2.Min(min, point);
-            max = Vector2.Max(max, point);
-        }
-
-        _trainingOverlay.SetHighlight(Rect.MinMaxRect(min.x, min.y, max.x, max.y));
-    }
-
-    private GameObject FindBellHighlightTarget()
-    {
-        if (_bellImages != null)
-        {
-            for (int i = 0; i < _bellImages.Count; i++)
-            {
-                if (_bellImages[i] != null && _bellImages[i].gameObject.activeInHierarchy)
-                    return _bellImages[i].gameObject;
-            }
-        }
-
-        var bell = GameObject.Find("Bell");
-        return bell;
-    }
-
-    private static GameObject FindActionHighlightTarget(List<TouchActionButton> actions, Button indicator)
-    {
-        if (actions != null)
-        {
-            for (int i = 0; i < actions.Count; i++)
-            {
-                var button = actions[i]?.button;
-                if (button != null && button.gameObject.activeInHierarchy)
-                    return button.gameObject;
-            }
-        }
-
-        return indicator != null ? indicator.gameObject : null;
     }
 }

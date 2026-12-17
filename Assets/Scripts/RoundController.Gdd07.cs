@@ -138,9 +138,10 @@ public partial class RoundController
 
     private void ShowAbortConfirmation()
     {
-        SetChildText(areYouSureAbortPanel, "Burned/ResultText", LocalizationTables.Format("abort_loss", _cityRun.RunDollars));
+        SetPanelActive(roundWinPanel, false);
         SetPanelActive(areYouSureAbortPanel, true);
         areYouSureAbortPanel.transform.SetAsLastSibling();
+        gallery.Get<Button>("Confirm/Resume").Select();
         RefreshMenuButtonInteractable();
     }
 
@@ -204,7 +205,7 @@ public partial class RoundController
 
     private void RefreshOutcomeTexts()
     {
-        if (_outcome == RoundOutcome.None)
+        if (_galleryBound || _outcome == RoundOutcome.None)
             return;
 
         bool win = _outcome == RoundOutcome.Win;
@@ -256,15 +257,24 @@ public partial class RoundController
 
     private void TryContinueRoundHotkey()
     {
-        if (areYouSureAbortPanel != null && areYouSureAbortPanel.activeInHierarchy)
-            return;
-
-        if (_phase == Phase.WaitingToStart && !IsTraining &&
-            roundStartPanel != null && roundStartPanel.activeInHierarchy)
+        if (_lessonComplete)
         {
-            var continueButton = roundStartPanel.transform.Find("ControlBtns/ContinueBtn")?.GetComponent<Button>();
-            if (continueButton != null && continueButton.isActiveAndEnabled && continueButton.IsInteractable())
-                continueButton.onClick.Invoke();
+            StartFirstDuel();
+            return;
+        }
+        if (_phase == Phase.WaitingToStart && !IsTraining && !IsPanelShowing(areYouSureAbortPanel))
+        {
+            OnStartClicked();
+            return;
+        }
+        if (IsPanelShowing(levelCompletePanel))
+        {
+            OnPauseExitClicked();
+            return;
+        }
+        if (areYouSureAbortPanel != null && areYouSureAbortPanel.activeInHierarchy)
+        {
+            gallery.Get<Button>("Confirm/Resume").onClick.Invoke();
             return;
         }
 
@@ -317,6 +327,8 @@ public partial class RoundController
             pauseMenuRoot.transform.SetAsLastSibling();
             SetPanelActive(pauseMenuRoot, true);
         }
+        else if (_phase == Phase.Finished && _outcome == RoundOutcome.Win)
+            SetPanelActive(roundWinPanel, true);
 
         RefreshMenuButtonInteractable();
     }

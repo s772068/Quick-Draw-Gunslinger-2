@@ -40,7 +40,9 @@ public static class GameAudioSettings
         SoundEnabled = !SoundEnabled;
     }
 
-    public static void PlayButtonClick(AudioClip clip)
+    public static void PlayButtonClick(AudioClip clip) => PlayUiSound(clip);
+
+    public static void PlayUiSound(AudioClip clip)
     {
         if (clip == null || !SoundEnabled || PlatformMuted)
             return;

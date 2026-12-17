@@ -470,9 +470,11 @@ MonoBehaviour:
   enemyNameRu: "\u0421\u0442\u0440\u0435\u043B\u043E\u043A"
   enemySprite: {fileID: 8697764379958554524, guid: 2027a5ef0af646f4799bbbdf0acb09d4, type: 3}
   enemyShotSprite: {fileID: 8697764379958554524, guid: 939adcfe4ba2426eba10d6f0f3b05937, type: 3}
-  enemyReactionTime: 2.4
-  enemyMissChance: 0.175
+  enemyReactionTime: 4.009
+  enemyMissChance: 0.357
   guaranteedOpeningMisses: 0
+  lives: 1
+  companions: []
 --- !u!4 &45528788
 Transform:
   m_ObjectHideFlags: 0
@@ -1315,9 +1317,11 @@ MonoBehaviour:
   enemyNameRu: "\u0428\u0435\u0440\u0438\u0444"
   enemySprite: {fileID: 1923916952447018357, guid: 4118130639143314ca13cb827dbb280b, type: 3}
   enemyShotSprite: {fileID: 1923916952447018357, guid: b09884fb54524a6ba2f79d667ef9ac66, type: 3}
-  enemyReactionTime: 2.7
-  enemyMissChance: 0.225
+  enemyReactionTime: 4.273
+  enemyMissChance: 0.389
   guaranteedOpeningMisses: 0
+  lives: 1
+  companions: []
 --- !u!1 &214158470
 GameObject:
   m_ObjectHideFlags: 0
@@ -2586,9 +2590,11 @@ MonoBehaviour:
   enemyNameRu: "\u0428\u0435\u0440\u0438\u0444"
   enemySprite: {fileID: -8275363767650701505, guid: 4694ba4d26d157c4880840ea4959d627, type: 3}
   enemyShotSprite: {fileID: -8275363767650701505, guid: dd01691e82074bde9043d0041243712d, type: 3}
-  enemyReactionTime: 2.5
-  enemyMissChance: 0.18
+  enemyReactionTime: 4.095
+  enemyMissChance: 0.368
   guaranteedOpeningMisses: 0
+  lives: 1
+  companions: []
 --- !u!1 &340949290
 GameObject:
   m_ObjectHideFlags: 0
@@ -3867,6 +3873,7 @@ RectTransform:
   m_Children:
   - {fileID: 102069533}
   - {fileID: 2087661678}
+  - {fileID: 1970017001}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -3906,8 +3913,8 @@ MonoBehaviour:
   m_UiScaleMode: 1
   m_ReferencePixelsPerUnit: 100
   m_ScaleFactor: 1
-  m_ReferenceResolution: {x: 1080, y: 1920}
-  m_ScreenMatchMode: 0
+  m_ReferenceResolution: {x: 1080, y: 1620}
+  m_ScreenMatchMode: 1
   m_MatchWidthOrHeight: 0.5
   m_PhysicalUnit: 3
   m_FallbackScreenDPI: 96
@@ -4858,9 +4865,11 @@ MonoBehaviour:
   enemyNameRu: "\u0428\u0435\u0440\u0438\u0444"
   enemySprite: {fileID: -5794449019696198348, guid: 81b1d484ef40aae4d805757c809e4130, type: 3}
   enemyShotSprite: {fileID: -5794449019696198348, guid: 5e788b2060814e31b0a209f2aeea2be3, type: 3}
-  enemyReactionTime: 3.25
-  enemyMissChance: 0.27
+  enemyReactionTime: 4.45
+  enemyMissChance: 0.41
   guaranteedOpeningMisses: 0
+  lives: 1
+  companions: []
 --- !u!1 &629357177
 GameObject:
   m_ObjectHideFlags: 0
@@ -6050,9 +6059,11 @@ MonoBehaviour:
   enemyNameRu: "\u041D\u0435\u0434\u043E\u0442\u0451\u043F\u0430"
   enemySprite: {fileID: 7301718291922940850, guid: 754a83e67d2553346a5571b6ef6e4f38, type: 3}
   enemyShotSprite: {fileID: 7301718291922940850, guid: d612a3b5c5894264aba01915eb3210e7, type: 3}
-  enemyReactionTime: 1.5
-  enemyMissChance: 0.33
-  guaranteedOpeningMisses: 3
+  enemyReactionTime: 5.027
+  enemyMissChance: 0.51
+  guaranteedOpeningMisses: 1
+  lives: 1
+  companions: []
 --- !u!1 &797040666
 GameObject:
   m_ObjectHideFlags: 0
@@ -6160,6 +6171,9 @@ Transform:
   - {fileID: 810000012}
   - {fileID: 810000022}
   - {fileID: 810000032}
+  - {fileID: 810000042}
+  - {fileID: 810000052}
+  - {fileID: 810000062}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &810000011
@@ -6214,6 +6228,7 @@ MonoBehaviour:
   missBounceDuration: 0.12
   missToMidDuration: 0.25
   extendedSprite: {fileID: 21300000, guid: 654194777dc163d4892b71b8bfc18797, type: 3}
+  badge: {fileID: 21300000, guid: 699bced4342e82844ab9cf914ce57c47, type: 3}
   gunShakeAmount: 6
   gunShakeDuration: 0.18
   gunRecoilAmount: 28
@@ -6221,6 +6236,192 @@ MonoBehaviour:
   drawSound: {fileID: 8300000, guid: acae2a7dbb43d1d4b9e0406de13f8df4, type: 3}
   pullSound: {fileID: 8300000, guid: c7ed2c93f9ebb7c4bb14108d5545185f, type: 3}
   fireSound: {fileID: 8300000, guid: 62c301d0f9ac4b544a1196057cd088b2, type: 3}
+--- !u!1 &810000041
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 810000042}
+  - component: {fileID: 810000043}
+  m_Layer: 0
+  m_Name: Echo Double
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &810000042
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 810000041}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 810000002}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &810000043
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 810000041}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3a91e7b4d2f4a6e8b5c0d1f2a3b4c5d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GunDefinition
+  aimRadius: 290
+  timeToMiddleRange: {x: 1.5, y: 2.35}
+  crossfireShakeIntensity: 23
+  crossfireShakeFrequency: 3
+  missBounceUp: 40
+  missBounceDuration: 0.12
+  missToMidDuration: 0.25
+  extendedSprite: {fileID: 2583619919653607332, guid: 41ccee7adcb9e514fb2ad2ebb6dd7f9b, type: 3}
+  gunShakeAmount: 6
+  gunShakeDuration: 0.18
+  gunRecoilAmount: 28
+  gunRecoilDuration: 0.2
+  drawSound: {fileID: 8300000, guid: acae2a7dbb43d1d4b9e0406de13f8df4, type: 3}
+  pullSound: {fileID: 8300000, guid: c7ed2c93f9ebb7c4bb14108d5545185f, type: 3}
+  fireSound: {fileID: 8300000, guid: 62c301d0f9ac4b544a1196057cd088b2, type: 3}
+  badge: {fileID: 21370000, guid: 07d221ea870e75bfb6f5329c173e42f1, type: 3}
+  shotsPerPull: 2
+  areaRadius: 0
+--- !u!1 &810000051
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 810000052}
+  - component: {fileID: 810000053}
+  m_Layer: 0
+  m_Name: Falcon Revolver
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &810000052
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 810000051}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 810000002}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &810000053
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 810000051}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3a91e7b4d2f4a6e8b5c0d1f2a3b4c5d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GunDefinition
+  aimRadius: 225
+  timeToMiddleRange: {x: 1.2, y: 2.1}
+  crossfireShakeIntensity: 5
+  crossfireShakeFrequency: 3
+  missBounceUp: 40
+  missBounceDuration: 0.12
+  missToMidDuration: 0.25
+  extendedSprite: {fileID: -2676058589746113317, guid: 002f844e937ed8f479132a0b1e6b1db3, type: 3}
+  gunShakeAmount: 6
+  gunShakeDuration: 0.18
+  gunRecoilAmount: 28
+  gunRecoilDuration: 0.2
+  drawSound: {fileID: 8300000, guid: acae2a7dbb43d1d4b9e0406de13f8df4, type: 3}
+  pullSound: {fileID: 8300000, guid: c7ed2c93f9ebb7c4bb14108d5545185f, type: 3}
+  fireSound: {fileID: 8300000, guid: 62c301d0f9ac4b544a1196057cd088b2, type: 3}
+  badge: {fileID: 21370002, guid: 07d221ea870e75bfb6f5329c173e42f1, type: 3}
+  shotsPerPull: 1
+  areaRadius: 0
+--- !u!1 &810000061
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 810000062}
+  - component: {fileID: 810000063}
+  m_Layer: 0
+  m_Name: Thunder Shotgun
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &810000062
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 810000061}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 810000002}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &810000063
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 810000061}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3a91e7b4d2f4a6e8b5c0d1f2a3b4c5d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GunDefinition
+  aimRadius: 330
+  timeToMiddleRange: {x: 1.45, y: 2.3}
+  crossfireShakeIntensity: 21
+  crossfireShakeFrequency: 3
+  missBounceUp: 40
+  missBounceDuration: 0.12
+  missToMidDuration: 0.25
+  extendedSprite: {fileID: -683858708453237196, guid: 7c75a9d3705a11344b2675e8dcacd151, type: 3}
+  gunShakeAmount: 6
+  gunShakeDuration: 0.18
+  gunRecoilAmount: 28
+  gunRecoilDuration: 0.2
+  drawSound: {fileID: 8300000, guid: acae2a7dbb43d1d4b9e0406de13f8df4, type: 3}
+  pullSound: {fileID: 8300000, guid: 98fd66efb128f98489348cac3148d4fa, type: 3}
+  fireSound: {fileID: 8300000, guid: 62c301d0f9ac4b544a1196057cd088b2, type: 3}
+  badge: {fileID: 21370004, guid: 07d221ea870e75bfb6f5329c173e42f1, type: 3}
+  shotsPerPull: 1
+  areaRadius: 132
 --- !u!1 &810000021
 GameObject:
   m_ObjectHideFlags: 0
@@ -6326,12 +6527,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GunDefinition
   aimRadius: 225
   timeToMiddleRange: {x: 1, y: 2}
+  shotsPerPull: 0
   crossfireShakeIntensity: 12.5
   crossfireShakeFrequency: 3
   missBounceUp: 40
   missBounceDuration: 0.12
   missToMidDuration: 0.25
   extendedSprite: {fileID: 21300000, guid: a47b346c2ab542059fda1ab5c2744610, type: 3}
+  badge: {fileID: 21300000, guid: 28c36a99869b45aaa0dc5d02ff76e98c, type: 3}
   gunShakeAmount: 6
   gunShakeDuration: 0.18
   gunRecoilAmount: 28
@@ -6662,9 +6865,11 @@ MonoBehaviour:
   enemyNameRu: "\u041F\u043E\u043C\u043E\u0448\u043D\u0438\u043A \u0448\u0435\u0440\u0438\u0444\u0430"
   enemySprite: {fileID: 8690421877010524813, guid: a3c7cf0b16ab54c4091a8019a44a06b2, type: 3}
   enemyShotSprite: {fileID: 8690421877010524813, guid: d62578050a3e43a188e63af6f2a0be1e, type: 3}
-  enemyReactionTime: 2.6
-  enemyMissChance: 0.23
+  enemyReactionTime: 4.318
+  enemyMissChance: 0.418
   guaranteedOpeningMisses: 0
+  lives: 1
+  companions: []
 --- !u!1 &873148685
 GameObject:
   m_ObjectHideFlags: 0
@@ -7604,9 +7809,11 @@ MonoBehaviour:
   enemyNameRu: "\u041A\u043E\u0432\u0431\u043E\u0439"
   enemySprite: {fileID: -784617341738120042, guid: 4021e902af4cb394184385f8f4a6e362, type: 3}
   enemyShotSprite: {fileID: -784617341738120042, guid: d14f9dc4e6514713a93f5113e7ac2ad2, type: 3}
-  enemyReactionTime: 2.7
-  enemyMissChance: 0.28
+  enemyReactionTime: 4.582
+  enemyMissChance: 0.46
   guaranteedOpeningMisses: 0
+  lives: 1
+  companions: []
 --- !u!1 &928010644
 GameObject:
   m_ObjectHideFlags: 0
@@ -8032,14 +8239,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LevelDefinition
   cityId: deadwell
+  townIcon: {fileID: 21300000, guid: f66a2b4caf88432bae40aba264be1cd3, type: 3}
   displayNameEn: Dead Well
   displayNameRu: "\u041C\u0451\u0440\u0442\u0432\u044B\u0439 \u041A\u043E\u043B\u043E\u0434\u0435\u0446"
   backgroundHorizontal: {fileID: -4223489091590049415, guid: 708535215a1b1b54a986a31c21855c4f, type: 3}
   backgroundVertical: {fileID: 5882714494957131873, guid: f78480f274db80343a1f5b92d2079a0e, type: 3}
   bellDelayRange: {x: 0.8, y: 1.4}
-  star1Threshold: 400
-  star2Threshold: 550
-  star3Threshold: 700
+  star1Threshold: 240
+  star2Threshold: 390
+  star3Threshold: 510
   rounds:
   - {fileID: 1574429693}
   - {fileID: 1793120341}
@@ -8243,7 +8451,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: P
+  m_text: R
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -9585,9 +9793,11 @@ MonoBehaviour:
   enemyNameRu: "\u041F\u043E\u043C\u043E\u0448\u043D\u0438\u043A \u0448\u0435\u0440\u0438\u0444\u0430"
   enemySprite: {fileID: 5761503055729459550, guid: d8318cb6df6726a409252563ea2ba3ff, type: 3}
   enemyShotSprite: {fileID: 5761503055729459550, guid: 810075f29a9a49c7b68ed141f7ae30e4, type: 3}
-  enemyReactionTime: 3
-  enemyMissChance: 0.32
+  enemyReactionTime: 4.7
+  enemyMissChance: 0.46
   guaranteedOpeningMisses: 0
+  lives: 1
+  companions: []
 --- !u!1 &1190321330
 GameObject:
   m_ObjectHideFlags: 0
@@ -9697,9 +9907,11 @@ MonoBehaviour:
   enemyNameRu: "\u0421\u0442\u0440\u0435\u043B\u043E\u043A"
   enemySprite: {fileID: 3277047735096953772, guid: 30b86002b68e73f408aa7c72804805f1, type: 3}
   enemyShotSprite: {fileID: 3277047735096953772, guid: ef4f95bf513b451081acf95c997d74a6, type: 3}
-  enemyReactionTime: 2.5
-  enemyMissChance: 0.22
+  enemyReactionTime: 4.2
+  enemyMissChance: 0.38
   guaranteedOpeningMisses: 0
+  lives: 1
+  companions: []
 --- !u!4 &1216258313
 Transform:
   m_ObjectHideFlags: 0
@@ -10769,9 +10981,11 @@ MonoBehaviour:
   enemyNameRu: "\u041D\u0435\u0434\u043E\u0442\u0451\u043F\u0430"
   enemySprite: {fileID: 6796862476545583494, guid: 8a5c322565b337e4da982fe3e1625c0f, type: 3}
   enemyShotSprite: {fileID: 6796862476545583494, guid: b0c2aac54774415694342836a81e54be, type: 3}
-  enemyReactionTime: 4
-  enemyMissChance: 0.42
-  guaranteedOpeningMisses: 0
+  enemyReactionTime: 5.4
+  enemyMissChance: 0.55
+  guaranteedOpeningMisses: 1
+  lives: 1
+  companions: []
 --- !u!1 &1362903736
 GameObject:
   m_ObjectHideFlags: 0
@@ -11029,7 +11243,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: P
+  m_text: R
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -11477,6 +11691,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4667fd32114148d2adf407d3460c0901, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RoundController
+  gallery: {fileID: 1970017002}
   cityResultStars:
   - {fileID: 21300000, guid: 34a140c6a18b2d24ebf6f093a9391c47, type: 3}
   - {fileID: 21300000, guid: d0bdb64066b6e7d46bea48b90aa5af1c, type: 3}
@@ -11486,7 +11701,6 @@ MonoBehaviour:
   enemyBody: {fileID: 658952404}
   enemyBodyImage: {fileID: 658952407}
   enemyBodySprite: {fileID: 21300000, guid: 0d3b078dd3134f38920fbdceca8631d1, type: 3}
-  enemyFiredSprite: {fileID: -6020650929069193545, guid: 6fa860dc414c822428ac6b2dee3f89f7, type: 3}
   shotFlashSprite: {fileID: 9014560731066978683, guid: bd718f7a02497f54e88753f73c207100, type: 3}
   crossfire: {fileID: 1487575618}
   crossfireStart: {fileID: 1903239270}
@@ -11541,6 +11755,11 @@ MonoBehaviour:
   bellSprite2: {fileID: 21300000, guid: da48ee2c15b4a954e857826bc8ad45f2, type: 3}
   gun: {fileID: 810000013}
   gunslingersColt: {fileID: 810000033}
+  twin: {fileID: 810000043}
+  eagle: {fileID: 810000053}
+  storm: {fileID: 810000063}
+  rangeDummy: {fileID: 21373120, guid: 173d837abcde4986954b192844a283a6, type: 3}
+  rangeBarrel: {fileID: 21373122, guid: 173d837abcde4986954b192844a283a6, type: 3}
   trainingGun: {fileID: 810000023}
   enemyShotKFloor: 0.75
   enemyShotKSpan: 1.75
@@ -11553,6 +11772,7 @@ MonoBehaviour:
   waypointSelection: 2
   aimDimColor: {r: 0, g: 0, b: 0, a: 0.45}
   aimDimHoleRadius: 0
+  aimDimShader: {fileID: 4800000, guid: 9a4b079093f8e8f44bc2194963064330, type: 3}
   aimDimHoleSoftness: 18
   audioSource: {fileID: 1399809974}
   buttonClick: {fileID: 8300000, guid: e52b832ead75a164888a69e1dceafc12, type: 3}
@@ -11564,6 +11784,7 @@ MonoBehaviour:
   sfxMissPlayer: {fileID: 8300000, guid: f2ac7f34c86ff5e4fa77ade9b645a132, type: 3}
   sfxMissEnemy: {fileID: 8300000, guid: 206a41b09c29925488e5e7433481044f, type: 3}
   sfxArmorHit: {fileID: 8300000, guid: 904e4cf23931b734a92e670df998cee3, type: 3}
+  sfxDodge: {fileID: 8300000, guid: 3706d6f18ab5415c8876e77bfc1471e1, type: 3}
 --- !u!4 &1399809973
 Transform:
   m_ObjectHideFlags: 0
@@ -12119,9 +12340,11 @@ MonoBehaviour:
   enemyNameRu: "\u0421\u0442\u0440\u0435\u043B\u043E\u043A"
   enemySprite: {fileID: 7035457304553281669, guid: 2164566f0e999e8469cbe145c07e54ef, type: 3}
   enemyShotSprite: {fileID: 7035457304553281669, guid: ca1496b0e4aa419c90d9826ada15bdd3, type: 3}
-  enemyReactionTime: 2.1
-  enemyMissChance: 0.13
+  enemyReactionTime: 3.818
+  enemyMissChance: 0.335
   guaranteedOpeningMisses: 0
+  lives: 1
+  companions: []
 --- !u!4 &1413080939
 Transform:
   m_ObjectHideFlags: 0
@@ -13144,14 +13367,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LevelDefinition
   cityId: ravenrock
+  townIcon: {fileID: 21300000, guid: fb0bde95c80c4084874ea2723dc8c737, type: 3}
   displayNameEn: Raven Rock
   displayNameRu: "\u0412\u043E\u0440\u043E\u043D\u044C\u044F \u0421\u043A\u0430\u043B\u0430"
   backgroundHorizontal: {fileID: -3585750498511820556, guid: fda20ba9eaa107942bb185795954e94c, type: 3}
   backgroundVertical: {fileID: -3654414955984923029, guid: ba84c51ec87ab0f4a94845ab7bb852bb, type: 3}
   bellDelayRange: {x: 0.8, y: 1.4}
-  star1Threshold: 450
-  star2Threshold: 600
-  star3Threshold: 800
+  star1Threshold: 280
+  star2Threshold: 455
+  star3Threshold: 595
   rounds:
   - {fileID: 759461929}
   - {fileID: 920507196}
@@ -13409,9 +13633,11 @@ MonoBehaviour:
   enemyNameRu: "\u041D\u0435\u0434\u043E\u0442\u0451\u043F\u0430"
   enemySprite: {fileID: -365977626597122735, guid: 4225e646d29a68c43b6ed97a2c12185a, type: 3}
   enemyShotSprite: {fileID: -365977626597122735, guid: 838f400067e547309c5d741659b28d16, type: 3}
-  enemyReactionTime: 2.4
-  enemyMissChance: 0.375
-  guaranteedOpeningMisses: 3
+  enemyReactionTime: 5.214
+  enemyMissChance: 0.53
+  guaranteedOpeningMisses: 1
+  lives: 1
+  companions: []
 --- !u!1 &1589705003
 GameObject:
   m_ObjectHideFlags: 0
@@ -13977,6 +14203,15 @@ MonoBehaviour:
   - {fileID: 1914981009}
   - {fileID: 982655450}
   - {fileID: 1512766127}
+  - {fileID: 1712000301}
+  - {fileID: 1712000401}
+  - {fileID: 1712000501}
+  - {fileID: 1712000601}
+  - {fileID: 1712000701}
+  - {fileID: 1712000801}
+  - {fileID: 1712000901}
+  - {fileID: 1712001001}
+  - {fileID: 1712001101}
   - {fileID: 1549645002}
 --- !u!4 &1702143761
 Transform:
@@ -13995,6 +14230,15 @@ Transform:
   - {fileID: 1914981010}
   - {fileID: 982655451}
   - {fileID: 1512766128}
+  - {fileID: 1712000302}
+  - {fileID: 1712000402}
+  - {fileID: 1712000502}
+  - {fileID: 1712000602}
+  - {fileID: 1712000702}
+  - {fileID: 1712000802}
+  - {fileID: 1712000902}
+  - {fileID: 1712001002}
+  - {fileID: 1712001102}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1715706008
@@ -14408,9 +14652,11 @@ MonoBehaviour:
   enemyNameRu: "\u041F\u043E\u043C\u043E\u0448\u043D\u0438\u043A \u0448\u0435\u0440\u0438\u0444\u0430"
   enemySprite: {fileID: -8894361895884093370, guid: e453c99ec4a671f44991153175820731, type: 3}
   enemyShotSprite: {fileID: -8894361895884093370, guid: 6e1bbd1586b54c06ac6cc1a0907021f0, type: 3}
-  enemyReactionTime: 2.6
-  enemyMissChance: 0.275
+  enemyReactionTime: 4.509
+  enemyMissChance: 0.439
   guaranteedOpeningMisses: 0
+  lives: 1
+  companions: []
 --- !u!1 &1744988020
 GameObject:
   m_ObjectHideFlags: 0
@@ -15466,9 +15712,11 @@ MonoBehaviour:
   enemyNameRu: "\u041A\u043E\u0432\u0431\u043E\u0439"
   enemySprite: {fileID: 6312761924829745431, guid: 532ba7e07ec38724a87e8ac8d451cc2b, type: 3}
   enemyShotSprite: {fileID: 6312761924829745431, guid: d4839a9c1faf482c996c9137b6c60a51, type: 3}
-  enemyReactionTime: 2.9
-  enemyMissChance: 0.325
+  enemyReactionTime: 4.791
+  enemyMissChance: 0.48
   guaranteedOpeningMisses: 0
+  lives: 1
+  companions: []
 --- !u!1 &1798289923
 GameObject:
   m_ObjectHideFlags: 0
@@ -16027,9 +16275,11 @@ MonoBehaviour:
   enemyNameRu: "\u041A\u043E\u0432\u0431\u043E\u0439"
   enemySprite: {fileID: -3396330687701969203, guid: a7be1bb689251a34fa530dfee4b307a8, type: 3}
   enemyShotSprite: {fileID: -3396330687701969203, guid: 20c0d5c5005d4323b196be864b3aecad, type: 3}
-  enemyReactionTime: 3.2
-  enemyMissChance: 0.37
+  enemyReactionTime: 5
+  enemyMissChance: 0.5
   guaranteedOpeningMisses: 0
+  lives: 1
+  companions: []
 --- !u!1 &1832424789
 GameObject:
   m_ObjectHideFlags: 0
@@ -16436,14 +16686,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LevelDefinition
   cityId: drycreek
+  townIcon: {fileID: 21300000, guid: 7347ae1c17e94620b0fdc7cd1b3522fd, type: 3}
   displayNameEn: Dry Creek
   displayNameRu: "\u0421\u0443\u0445\u043E\u0439 \u0420\u0443\u0447\u0435\u0439"
   backgroundHorizontal: {fileID: -5066303740074002722, guid: aa12b8644943e2d48a4df730e397ae6b, type: 3}
   backgroundVertical: {fileID: 523154616592258113, guid: f8a3aa47be3c03e4289b92af6922c0da, type: 3}
   bellDelayRange: {x: 0.8, y: 1.4}
-  star1Threshold: 300
-  star2Threshold: 450
-  star3Threshold: 600
+  star1Threshold: 200
+  star2Threshold: 325
+  star3Threshold: 425
   rounds:
   - {fileID: 1357292167}
   - {fileID: 1831682240}
@@ -17339,6 +17590,9 @@ MonoBehaviour:
   enemyReactionTime: 99
   enemyMissChance: 1
   guaranteedOpeningMisses: 0
+  lives: 1
+  companions:
+  - {fileID: 1357292167}
 --- !u!4 &2017490872
 Transform:
   m_ObjectHideFlags: 0
@@ -17817,6 +18071,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2087661678}
   - component: {fileID: 2087661679}
+  - component: {fileID: 1970017003}
   m_Layer: 0
   m_Name: HUD
   m_TagString: Untagged
@@ -17824,6 +18079,18 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!225 &1970017003
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2087661677}
+  m_Enabled: 1
+  m_Alpha: 0
+  m_Interactable: 0
+  m_BlocksRaycasts: 0
+  m_IgnoreParentGroups: 0
 --- !u!224 &2087661678
 RectTransform:
   m_ObjectHideFlags: 0
@@ -18304,7 +18571,6 @@ MonoBehaviour:
   direction: {fileID: 1257671991}
   crossfire: {fileID: 1487575618}
   aimWhenCrossfireVisible: 1
-  solveIterations: 3
 --- !u!1 &2136287663
 GameObject:
   m_ObjectHideFlags: 0
@@ -18557,6 +18823,3114 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2143724572}
   m_CullTransparentMesh: 1
+--- !u!1001 &1970017000
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 458762277}
+    m_Modifications: []
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 3f4b032c8486409bb2f1e763797b0170, type: 3}
+--- !u!224 &1970017001 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 1010001, guid: 3f4b032c8486409bb2f1e763797b0170, type: 3}
+  m_PrefabInstance: {fileID: 1970017000}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1970017002 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1010002, guid: 3f4b032c8486409bb2f1e763797b0170, type: 3}
+  m_PrefabInstance: {fileID: 1970017000}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8635dfd497e945efb7e602419ef2bc33, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::GalleryView
+--- !u!1 &1712000300
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1712000302}
+  - component: {fileID: 1712000301}
+  m_Layer: 0
+  m_Name: CopperPit
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1712000301
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000300}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 310323062}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LevelDefinition
+  cityId: copperpit
+  townIcon: {fileID: 21370000, guid: 53e440a52b99ab0330746af002af2a2c, type: 3}
+  displayNameEn: Copper Pit
+  displayNameRu: "Медный Рудник"
+  backgroundHorizontal: {fileID: 21300000, guid: 8d3d6aabf32c49f0a87be77646c2cd00, type: 3}
+  backgroundVertical: {fileID: 21300000, guid: ab4df60eaaec458784231ba29efc2a00, type: 3}
+  bellDelayRange: {x: 0.8, y: 1.4}
+  star1Threshold: 320
+  star2Threshold: 520
+  star3Threshold: 680
+  rounds:
+  - {fileID: 1712000311}
+  - {fileID: 1712000321}
+  - {fileID: 1712000331}
+  - {fileID: 1712000341}
+  - {fileID: 1712000351}
+--- !u!4 &1712000302
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000300}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1712000312}
+  - {fileID: 1712000322}
+  - {fileID: 1712000332}
+  - {fileID: 1712000342}
+  - {fileID: 1712000352}
+  m_Father: {fileID: 1702143761}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1712000310
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1712000312}
+  - component: {fileID: 1712000311}
+  m_Layer: 0
+  m_Name: Round1_cowboy
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1712000311
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000310}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f8c2e1a9b7d4c65a0e3f6b8d1c24a57, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoundDefinition
+  enemyId: cowboy
+  enemyNameEn: Cowboy
+  enemyNameRu: "\u041A\u043E\u0432\u0431\u043E\u0439"
+  enemySprite: {fileID: -3396330687701969203, guid: a7be1bb689251a34fa530dfee4b307a8, type: 3}
+  enemyShotSprite: {fileID: -3396330687701969203, guid: 20c0d5c5005d4323b196be864b3aecad, type: 3}
+  enemyReactionTime: 4.841
+  enemyMissChance: 0.49
+  guaranteedOpeningMisses: 1
+  lives: 1
+  companions: []
+--- !u!4 &1712000312
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000310}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1712000302}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1712000320
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1712000322}
+  - component: {fileID: 1712000321}
+  m_Layer: 0
+  m_Name: Round2_porter
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1712000321
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000320}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f8c2e1a9b7d4c65a0e3f6b8d1c24a57, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoundDefinition
+  enemyId: porter
+  enemyNameEn: Steam Buck
+  enemyNameRu: "Бак Паровоз"
+  enemySprite: {fileID: 21370000, guid: 1a1d1d788c4146aebc9ab6b025e9a0f2, type: 3}
+  enemyShotSprite: {fileID: 21371000, guid: 80caf01ae7db4ea69ed0ff645792b635, type: 3}
+  flashPosition: {x: 0.405, y: 0.52}
+  enemyReactionTime: 4.373
+  enemyMissChance: 0.44
+  guaranteedOpeningMisses: 0
+  lives: 1
+  companions: []
+--- !u!4 &1712000322
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000320}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1712000302}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1712000330
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1712000332}
+  - component: {fileID: 1712000331}
+  m_Layer: 0
+  m_Name: Round3_deputy
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1712000331
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000330}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f8c2e1a9b7d4c65a0e3f6b8d1c24a57, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoundDefinition
+  enemyId: deputy
+  enemyNameEn: Deputy
+  enemyNameRu: "\u041F\u043E\u043C\u043E\u0448\u043D\u0438\u043A \u0448\u0435\u0440\u0438\u0444\u0430"
+  enemySprite: {fileID: 5761503055729459550, guid: d8318cb6df6726a409252563ea2ba3ff, type: 3}
+  enemyShotSprite: {fileID: 5761503055729459550, guid: 810075f29a9a49c7b68ed141f7ae30e4, type: 3}
+  enemyReactionTime: 4.127
+  enemyMissChance: 0.397
+  guaranteedOpeningMisses: 0
+  lives: 1
+  companions: []
+--- !u!4 &1712000332
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000330}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1712000302}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1712000340
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1712000342}
+  - component: {fileID: 1712000341}
+  m_Layer: 0
+  m_Name: Round4_sheriff
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1712000341
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000340}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f8c2e1a9b7d4c65a0e3f6b8d1c24a57, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoundDefinition
+  enemyId: sheriff
+  enemyNameEn: Sheriff
+  enemyNameRu: "\u0428\u0435\u0440\u0438\u0444"
+  enemySprite: {fileID: -5794449019696198348, guid: 81b1d484ef40aae4d805757c809e4130, type: 3}
+  enemyShotSprite: {fileID: -5794449019696198348, guid: 5e788b2060814e31b0a209f2aeea2be3, type: 3}
+  enemyReactionTime: 3.918
+  enemyMissChance: 0.347
+  guaranteedOpeningMisses: 0
+  lives: 1
+  companions: []
+--- !u!4 &1712000342
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000340}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1712000302}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1712000350
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1712000352}
+  - component: {fileID: 1712000351}
+  m_Layer: 0
+  m_Name: Round5_gunslinger
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1712000351
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000350}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f8c2e1a9b7d4c65a0e3f6b8d1c24a57, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoundDefinition
+  enemyId: gunslinger
+  enemyNameEn: Gunslinger
+  enemyNameRu: "\u0421\u0442\u0440\u0435\u043B\u043E\u043A"
+  enemySprite: {fileID: 3277047735096953772, guid: 30b86002b68e73f408aa7c72804805f1, type: 3}
+  enemyShotSprite: {fileID: 3277047735096953772, guid: ef4f95bf513b451081acf95c997d74a6, type: 3}
+  enemyReactionTime: 3.627
+  enemyMissChance: 0.312
+  guaranteedOpeningMisses: 0
+  lives: 1
+  companions: []
+--- !u!4 &1712000352
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000350}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1712000302}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1712000400
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1712000402}
+  - component: {fileID: 1712000401}
+  m_Layer: 0
+  m_Name: RedRail
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1712000401
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000400}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 310323062}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LevelDefinition
+  cityId: redrail
+  townIcon: {fileID: 21370002, guid: 53e440a52b99ab0330746af002af2a2c, type: 3}
+  displayNameEn: Red Rail
+  displayNameRu: "Алая Станция"
+  backgroundHorizontal: {fileID: 21300000, guid: 8d3d6aabf32c49f0a87be77646c2cd01, type: 3}
+  backgroundVertical: {fileID: 21300000, guid: ab4df60eaaec458784231ba29efc2a01, type: 3}
+  bellDelayRange: {x: 0.8, y: 1.4}
+  star1Threshold: 432
+  star2Threshold: 702
+  star3Threshold: 918
+  rounds:
+  - {fileID: 1712000411}
+  - {fileID: 1712000421}
+  - {fileID: 1712000431}
+  - {fileID: 1712000441}
+  - {fileID: 1712000451}
+--- !u!4 &1712000402
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000400}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1712000412}
+  - {fileID: 1712000422}
+  - {fileID: 1712000432}
+  - {fileID: 1712000442}
+  - {fileID: 1712000452}
+  m_Father: {fileID: 1702143761}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1712000410
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1712000412}
+  - component: {fileID: 1712000411}
+  m_Layer: 0
+  m_Name: Round1_porter
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1712000411
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000410}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f8c2e1a9b7d4c65a0e3f6b8d1c24a57, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoundDefinition
+  enemyId: porter
+  enemyNameEn: Steam Buck
+  enemyNameRu: "Бак Паровоз"
+  enemySprite: {fileID: 21370000, guid: 1a1d1d788c4146aebc9ab6b025e9a0f2, type: 3}
+  enemyShotSprite: {fileID: 21371000, guid: 80caf01ae7db4ea69ed0ff645792b635, type: 3}
+  flashPosition: {x: 0.405, y: 0.52}
+  enemyReactionTime: 4.655
+  enemyMissChance: 0.47
+  guaranteedOpeningMisses: 1
+  lives: 1
+  companions: []
+--- !u!4 &1712000412
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000410}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1712000402}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1712000420
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1712000422}
+  - component: {fileID: 1712000421}
+  m_Layer: 0
+  m_Name: Round2_cowboy
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1712000421
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000420}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f8c2e1a9b7d4c65a0e3f6b8d1c24a57, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoundDefinition
+  enemyId: cowboy
+  enemyNameEn: Cowboy
+  enemyNameRu: "\u041A\u043E\u0432\u0431\u043E\u0439"
+  enemySprite: {fileID: 6312761924829745431, guid: 532ba7e07ec38724a87e8ac8d451cc2b, type: 3}
+  enemyShotSprite: {fileID: 6312761924829745431, guid: d4839a9c1faf482c996c9137b6c60a51, type: 3}
+  enemyReactionTime: 4.164
+  enemyMissChance: 0.42
+  guaranteedOpeningMisses: 0
+  lives: 1
+  companions: []
+--- !u!4 &1712000422
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000420}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1712000402}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1712000430
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1712000432}
+  - component: {fileID: 1712000431}
+  m_Layer: 0
+  m_Name: Round3_sheriff
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1712000431
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000430}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f8c2e1a9b7d4c65a0e3f6b8d1c24a57, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoundDefinition
+  enemyId: sheriff
+  enemyNameEn: Sheriff
+  enemyNameRu: "\u0428\u0435\u0440\u0438\u0444"
+  enemySprite: {fileID: 1923916952447018357, guid: 4118130639143314ca13cb827dbb280b, type: 3}
+  enemyShotSprite: {fileID: 1923916952447018357, guid: b09884fb54524a6ba2f79d667ef9ac66, type: 3}
+  enemyReactionTime: 3.936
+  enemyMissChance: 0.376
+  guaranteedOpeningMisses: 0
+  lives: 1
+  companions: []
+--- !u!4 &1712000432
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000430}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1712000402}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1712000440
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1712000442}
+  - component: {fileID: 1712000441}
+  m_Layer: 0
+  m_Name: Round4_deputy
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1712000441
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000440}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f8c2e1a9b7d4c65a0e3f6b8d1c24a57, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoundDefinition
+  enemyId: deputy
+  enemyNameEn: Deputy
+  enemyNameRu: "\u041F\u043E\u043C\u043E\u0448\u043D\u0438\u043A \u0448\u0435\u0440\u0438\u0444\u0430"
+  enemySprite: {fileID: -8894361895884093370, guid: e453c99ec4a671f44991153175820731, type: 3}
+  enemyShotSprite: {fileID: -8894361895884093370, guid: 6e1bbd1586b54c06ac6cc1a0907021f0, type: 3}
+  enemyReactionTime: 3.741
+  enemyMissChance: 0.326
+  guaranteedOpeningMisses: 0
+  lives: 1
+  companions: []
+--- !u!4 &1712000442
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000440}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1712000402}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1712000450
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1712000452}
+  - component: {fileID: 1712000451}
+  m_Layer: 0
+  m_Name: Round5_gunslinger
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1712000451
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000450}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f8c2e1a9b7d4c65a0e3f6b8d1c24a57, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoundDefinition
+  enemyId: gunslinger
+  enemyNameEn: Gunslinger
+  enemyNameRu: "\u0421\u0442\u0440\u0435\u043B\u043E\u043A"
+  enemySprite: {fileID: 8697764379958554524, guid: 2027a5ef0af646f4799bbbdf0acb09d4, type: 3}
+  enemyShotSprite: {fileID: 8697764379958554524, guid: 939adcfe4ba2426eba10d6f0f3b05937, type: 3}
+  enemyReactionTime: 3.436
+  enemyMissChance: 0.289
+  guaranteedOpeningMisses: 0
+  lives: 1
+  companions:
+  - {fileID: 1413080938}
+--- !u!4 &1712000452
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000450}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1712000402}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1712000500
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1712000502}
+  - component: {fileID: 1712000501}
+  m_Layer: 0
+  m_Name: BlueFalls
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1712000501
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000500}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 310323062}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LevelDefinition
+  cityId: bluefalls
+  townIcon: {fileID: 21370004, guid: 53e440a52b99ab0330746af002af2a2c, type: 3}
+  displayNameEn: Blue Falls
+  displayNameRu: "Синий Водопад"
+  backgroundHorizontal: {fileID: 21300000, guid: 8d3d6aabf32c49f0a87be77646c2cd02, type: 3}
+  backgroundVertical: {fileID: 21300000, guid: ab4df60eaaec458784231ba29efc2a02, type: 3}
+  bellDelayRange: {x: 0.8, y: 1.4}
+  star1Threshold: 720
+  star2Threshold: 1170
+  star3Threshold: 1530
+  rounds:
+  - {fileID: 1712000511}
+  - {fileID: 1712000521}
+  - {fileID: 1712000531}
+  - {fileID: 1712000541}
+  - {fileID: 1712000551}
+--- !u!4 &1712000502
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000500}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1712000512}
+  - {fileID: 1712000522}
+  - {fileID: 1712000532}
+  - {fileID: 1712000542}
+  - {fileID: 1712000552}
+  m_Father: {fileID: 1702143761}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1712000510
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1712000512}
+  - component: {fileID: 1712000511}
+  m_Layer: 0
+  m_Name: Round1_bungler
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1712000511
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000510}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f8c2e1a9b7d4c65a0e3f6b8d1c24a57, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoundDefinition
+  enemyId: bungler
+  enemyNameEn: Bungler
+  enemyNameRu: "\u041D\u0435\u0434\u043E\u0442\u0451\u043F\u0430"
+  enemySprite: {fileID: 7301718291922940850, guid: 754a83e67d2553346a5571b6ef6e4f38, type: 3}
+  enemyShotSprite: {fileID: 7301718291922940850, guid: d612a3b5c5894264aba01915eb3210e7, type: 3}
+  enemyReactionTime: 4.468
+  enemyMissChance: 0.45
+  guaranteedOpeningMisses: 1
+  lives: 1
+  companions: []
+--- !u!4 &1712000512
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000510}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1712000502}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1712000520
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1712000522}
+  - component: {fileID: 1712000521}
+  m_Layer: 0
+  m_Name: Round2_rancher
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1712000521
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000520}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f8c2e1a9b7d4c65a0e3f6b8d1c24a57, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoundDefinition
+  enemyId: rancher
+  enemyNameEn: Red Meg
+  enemyNameRu: "Рыжая Мэг"
+  enemySprite: {fileID: 21370002, guid: 1a1d1d788c4146aebc9ab6b025e9a0f2, type: 3}
+  enemyShotSprite: {fileID: 21371002, guid: 80caf01ae7db4ea69ed0ff645792b635, type: 3}
+  flashPosition: {x: 0.387, y: 0.52}
+  enemyReactionTime: 3.955
+  enemyMissChance: 0.4
+  guaranteedOpeningMisses: 0
+  lives: 1
+  companions: []
+--- !u!4 &1712000522
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000520}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1712000502}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1712000530
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1712000532}
+  - component: {fileID: 1712000531}
+  m_Layer: 0
+  m_Name: Round3_porter
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1712000531
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000530}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f8c2e1a9b7d4c65a0e3f6b8d1c24a57, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoundDefinition
+  enemyId: porter
+  enemyNameEn: Steam Buck
+  enemyNameRu: "Бак Паровоз"
+  enemySprite: {fileID: 21370000, guid: 1a1d1d788c4146aebc9ab6b025e9a0f2, type: 3}
+  enemyShotSprite: {fileID: 21371000, guid: 80caf01ae7db4ea69ed0ff645792b635, type: 3}
+  flashPosition: {x: 0.405, y: 0.52}
+  enemyReactionTime: 3.745
+  enemyMissChance: 0.355
+  guaranteedOpeningMisses: 0
+  lives: 1
+  companions:
+  - {fileID: 1712000521}
+--- !u!4 &1712000532
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000530}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1712000502}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1712000540
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1712000542}
+  - component: {fileID: 1712000541}
+  m_Layer: 0
+  m_Name: Round4_sheriff
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1712000541
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000540}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f8c2e1a9b7d4c65a0e3f6b8d1c24a57, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoundDefinition
+  enemyId: sheriff
+  enemyNameEn: Sheriff
+  enemyNameRu: "\u0428\u0435\u0440\u0438\u0444"
+  enemySprite: {fileID: -8275363767650701505, guid: 4694ba4d26d157c4880840ea4959d627, type: 3}
+  enemyShotSprite: {fileID: -8275363767650701505, guid: dd01691e82074bde9043d0041243712d, type: 3}
+  enemyReactionTime: 3.564
+  enemyMissChance: 0.305
+  guaranteedOpeningMisses: 0
+  lives: 2
+  companions: []
+--- !u!4 &1712000542
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000540}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1712000502}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1712000550
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1712000552}
+  - component: {fileID: 1712000551}
+  m_Layer: 0
+  m_Name: Round5_RedFinn
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1712000551
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000550}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f8c2e1a9b7d4c65a0e3f6b8d1c24a57, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoundDefinition
+  enemyId: finn
+  enemyNameEn: Red Finn
+  enemyNameRu: "Рыжий Финн"
+  enemySprite: {fileID: 21373100, guid: 173d837abcde4986954b192844a283a4, type: 3}
+  enemyShotSprite: {fileID: 21373102, guid: 173d837abcde4986954b192844a283a4, type: 3}
+  flashPosition: {x: 0.22, y: 0.64}
+  gangLeader: 1
+  coverSprite: {fileID: 21373006, guid: 173d837abcde4986954b192844a283a1, type: 3}
+  enemyReactionTime: 3.245
+  enemyMissChance: 0.266
+  guaranteedOpeningMisses: 0
+  lives: 1
+  companions:
+  - {fileID: 1712000541}
+  - {fileID: 1712000531}
+  - {fileID: 1712000521}
+--- !u!4 &1712000552
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000550}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1712000502}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1712000600
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1712000602}
+  - component: {fileID: 1712000601}
+  m_Layer: 0
+  m_Name: WindRanch
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1712000601
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000600}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 310323062}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LevelDefinition
+  cityId: windranch
+  townIcon: {fileID: 21370006, guid: 53e440a52b99ab0330746af002af2a2c, type: 3}
+  displayNameEn: Wind Ranch
+  displayNameRu: "Ранчо Ветров"
+  backgroundHorizontal: {fileID: 21300000, guid: 8d3d6aabf32c49f0a87be77646c2cd03, type: 3}
+  backgroundVertical: {fileID: 21300000, guid: ab4df60eaaec458784231ba29efc2a03, type: 3}
+  bellDelayRange: {x: 0.8, y: 1.4}
+  star1Threshold: 704
+  star2Threshold: 1144
+  star3Threshold: 1496
+  rounds:
+  - {fileID: 1712000611}
+  - {fileID: 1712000621}
+  - {fileID: 1712000631}
+  - {fileID: 1712000641}
+  - {fileID: 1712000651}
+--- !u!4 &1712000602
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000600}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1712000612}
+  - {fileID: 1712000622}
+  - {fileID: 1712000632}
+  - {fileID: 1712000642}
+  - {fileID: 1712000652}
+  m_Father: {fileID: 1702143761}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1712000610
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1712000612}
+  - component: {fileID: 1712000611}
+  m_Layer: 0
+  m_Name: Round1_rancher
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1712000611
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000610}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f8c2e1a9b7d4c65a0e3f6b8d1c24a57, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoundDefinition
+  enemyId: rancher
+  enemyNameEn: Red Meg
+  enemyNameRu: "Рыжая Мэг"
+  enemySprite: {fileID: 21370002, guid: 1a1d1d788c4146aebc9ab6b025e9a0f2, type: 3}
+  enemyShotSprite: {fileID: 21371002, guid: 80caf01ae7db4ea69ed0ff645792b635, type: 3}
+  flashPosition: {x: 0.387, y: 0.52}
+  enemyReactionTime: 4.282
+  enemyMissChance: 0.43
+  guaranteedOpeningMisses: 1
+  lives: 1
+  companions: []
+--- !u!4 &1712000612
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000610}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1712000602}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1712000620
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1712000622}
+  - component: {fileID: 1712000621}
+  m_Layer: 0
+  m_Name: Round2_bungler
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1712000621
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000620}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f8c2e1a9b7d4c65a0e3f6b8d1c24a57, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoundDefinition
+  enemyId: bungler
+  enemyNameEn: Bungler
+  enemyNameRu: "\u041D\u0435\u0434\u043E\u0442\u0451\u043F\u0430"
+  enemySprite: {fileID: 7301718291922940850, guid: 754a83e67d2553346a5571b6ef6e4f38, type: 3}
+  enemyShotSprite: {fileID: 7301718291922940850, guid: d612a3b5c5894264aba01915eb3210e7, type: 3}
+  enemyReactionTime: 3.745
+  enemyMissChance: 0.38
+  guaranteedOpeningMisses: 0
+  lives: 1
+  companions:
+  - {fileID: 1712000611}
+--- !u!4 &1712000622
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000620}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1712000602}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1712000630
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1712000632}
+  - component: {fileID: 1712000631}
+  m_Layer: 0
+  m_Name: Round3_cowboy
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1712000631
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000630}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f8c2e1a9b7d4c65a0e3f6b8d1c24a57, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoundDefinition
+  enemyId: cowboy
+  enemyNameEn: Cowboy
+  enemyNameRu: "\u041A\u043E\u0432\u0431\u043E\u0439"
+  enemySprite: {fileID: -3396330687701969203, guid: a7be1bb689251a34fa530dfee4b307a8, type: 3}
+  enemyShotSprite: {fileID: -3396330687701969203, guid: 20c0d5c5005d4323b196be864b3aecad, type: 3}
+  enemyReactionTime: 3.555
+  enemyMissChance: 0.335
+  guaranteedOpeningMisses: 0
+  lives: 2
+  companions: []
+--- !u!4 &1712000632
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000630}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1712000602}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1712000640
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1712000642}
+  - component: {fileID: 1712000641}
+  m_Layer: 0
+  m_Name: Round4_porter
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1712000641
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000640}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f8c2e1a9b7d4c65a0e3f6b8d1c24a57, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoundDefinition
+  enemyId: porter
+  enemyNameEn: Steam Buck
+  enemyNameRu: "Бак Паровоз"
+  enemySprite: {fileID: 21370000, guid: 1a1d1d788c4146aebc9ab6b025e9a0f2, type: 3}
+  enemyShotSprite: {fileID: 21371000, guid: 80caf01ae7db4ea69ed0ff645792b635, type: 3}
+  flashPosition: {x: 0.405, y: 0.52}
+  enemyReactionTime: 3.386
+  enemyMissChance: 0.285
+  guaranteedOpeningMisses: 0
+  lives: 1
+  companions:
+  - {fileID: 1712000631}
+--- !u!4 &1712000642
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000640}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1712000602}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1712000650
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1712000652}
+  - component: {fileID: 1712000651}
+  m_Layer: 0
+  m_Name: Round5_gunslinger
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1712000651
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000650}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f8c2e1a9b7d4c65a0e3f6b8d1c24a57, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoundDefinition
+  enemyId: gunslinger
+  enemyNameEn: Gunslinger
+  enemyNameRu: "\u0421\u0442\u0440\u0435\u043B\u043E\u043A"
+  enemySprite: {fileID: 3277047735096953772, guid: 30b86002b68e73f408aa7c72804805f1, type: 3}
+  enemyShotSprite: {fileID: 3277047735096953772, guid: ef4f95bf513b451081acf95c997d74a6, type: 3}
+  enemyReactionTime: 3.055
+  enemyMissChance: 0.244
+  guaranteedOpeningMisses: 0
+  lives: 2
+  companions:
+  - {fileID: 1712000641}
+--- !u!4 &1712000652
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000650}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1712000602}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1712000700
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1712000702}
+  - component: {fileID: 1712000701}
+  m_Layer: 0
+  m_Name: SilverPeak
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1712000701
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000700}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 310323062}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LevelDefinition
+  cityId: silverpeak
+  townIcon: {fileID: 21370008, guid: 53e440a52b99ab0330746af002af2a2c, type: 3}
+  displayNameEn: Silver Peak
+  displayNameRu: "Серебряный Пик"
+  backgroundHorizontal: {fileID: 21300000, guid: 8d3d6aabf32c49f0a87be77646c2cd04, type: 3}
+  backgroundVertical: {fileID: 21300000, guid: ab4df60eaaec458784231ba29efc2a04, type: 3}
+  bellDelayRange: {x: 0.8, y: 1.4}
+  star1Threshold: 864
+  star2Threshold: 1404
+  star3Threshold: 1836
+  rounds:
+  - {fileID: 1712000711}
+  - {fileID: 1712000721}
+  - {fileID: 1712000731}
+  - {fileID: 1712000741}
+  - {fileID: 1712000751}
+--- !u!4 &1712000702
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000700}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1712000712}
+  - {fileID: 1712000722}
+  - {fileID: 1712000732}
+  - {fileID: 1712000742}
+  - {fileID: 1712000752}
+  m_Father: {fileID: 1702143761}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1712000710
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1712000712}
+  - component: {fileID: 1712000711}
+  m_Layer: 0
+  m_Name: Round1_porter
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1712000711
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000710}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f8c2e1a9b7d4c65a0e3f6b8d1c24a57, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoundDefinition
+  enemyId: porter
+  enemyNameEn: Steam Buck
+  enemyNameRu: "Бак Паровоз"
+  enemySprite: {fileID: 21370000, guid: 1a1d1d788c4146aebc9ab6b025e9a0f2, type: 3}
+  enemyShotSprite: {fileID: 21371000, guid: 80caf01ae7db4ea69ed0ff645792b635, type: 3}
+  flashPosition: {x: 0.405, y: 0.52}
+  enemyReactionTime: 4.095
+  enemyMissChance: 0.41
+  guaranteedOpeningMisses: 1
+  lives: 1
+  companions: []
+--- !u!4 &1712000712
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000710}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1712000702}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1712000720
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1712000722}
+  - component: {fileID: 1712000721}
+  m_Layer: 0
+  m_Name: Round2_baron
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1712000721
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000720}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f8c2e1a9b7d4c65a0e3f6b8d1c24a57, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoundDefinition
+  enemyId: baron
+  enemyNameEn: Baron Black
+  enemyNameRu: "Барон Блэк"
+  enemySprite: {fileID: 21370004, guid: 1a1d1d788c4146aebc9ab6b025e9a0f2, type: 3}
+  enemyShotSprite: {fileID: 21371004, guid: 80caf01ae7db4ea69ed0ff645792b635, type: 3}
+  flashPosition: {x: 0.36, y: 0.52}
+  enemyReactionTime: 3.536
+  enemyMissChance: 0.36
+  guaranteedOpeningMisses: 0
+  lives: 2
+  companions: []
+--- !u!4 &1712000722
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000720}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1712000702}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1712000730
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1712000732}
+  - component: {fileID: 1712000731}
+  m_Layer: 0
+  m_Name: Round3_rancher
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1712000731
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000730}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f8c2e1a9b7d4c65a0e3f6b8d1c24a57, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoundDefinition
+  enemyId: rancher
+  enemyNameEn: Red Meg
+  enemyNameRu: "Рыжая Мэг"
+  enemySprite: {fileID: 21370002, guid: 1a1d1d788c4146aebc9ab6b025e9a0f2, type: 3}
+  enemyShotSprite: {fileID: 21371002, guid: 80caf01ae7db4ea69ed0ff645792b635, type: 3}
+  flashPosition: {x: 0.387, y: 0.52}
+  enemyReactionTime: 3.364
+  enemyMissChance: 0.314
+  guaranteedOpeningMisses: 0
+  lives: 1
+  companions:
+  - {fileID: 1712000721}
+--- !u!4 &1712000732
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000730}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1712000702}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1712000740
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1712000742}
+  - component: {fileID: 1712000741}
+  m_Layer: 0
+  m_Name: Round4_gunslinger
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1712000741
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000740}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f8c2e1a9b7d4c65a0e3f6b8d1c24a57, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoundDefinition
+  enemyId: gunslinger
+  enemyNameEn: Gunslinger
+  enemyNameRu: "\u0421\u0442\u0440\u0435\u043B\u043E\u043A"
+  enemySprite: {fileID: 3277047735096953772, guid: 30b86002b68e73f408aa7c72804805f1, type: 3}
+  enemyShotSprite: {fileID: 3277047735096953772, guid: ef4f95bf513b451081acf95c997d74a6, type: 3}
+  enemyReactionTime: 3.209
+  enemyMissChance: 0.264
+  guaranteedOpeningMisses: 0
+  lives: 2
+  companions:
+  - {fileID: 1712000731}
+--- !u!4 &1712000742
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000740}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1712000702}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1712000750
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1712000752}
+  - component: {fileID: 1712000751}
+  m_Layer: 0
+  m_Name: Round5_baron
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1712000751
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000750}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f8c2e1a9b7d4c65a0e3f6b8d1c24a57, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoundDefinition
+  enemyId: baron
+  enemyNameEn: Baron Black
+  enemyNameRu: "Барон Блэк"
+  enemySprite: {fileID: 21370004, guid: 1a1d1d788c4146aebc9ab6b025e9a0f2, type: 3}
+  enemyShotSprite: {fileID: 21371004, guid: 80caf01ae7db4ea69ed0ff645792b635, type: 3}
+  flashPosition: {x: 0.36, y: 0.52}
+  enemyReactionTime: 2.864
+  enemyMissChance: 0.221
+  guaranteedOpeningMisses: 0
+  lives: 2
+  companions:
+  - {fileID: 1712000741}
+  - {fileID: 1712000731}
+--- !u!4 &1712000752
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000750}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1712000702}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1712000800
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1712000802}
+  - component: {fileID: 1712000801}
+  m_Layer: 0
+  m_Name: SantaBella
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1712000801
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000800}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 310323062}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LevelDefinition
+  cityId: santabella
+  townIcon: {fileID: 21370010, guid: 53e440a52b99ab0330746af002af2a2c, type: 3}
+  displayNameEn: Santa Bella
+  displayNameRu: "Санта Белла"
+  backgroundHorizontal: {fileID: 21300000, guid: 8d3d6aabf32c49f0a87be77646c2cd05, type: 3}
+  backgroundVertical: {fileID: 21300000, guid: ab4df60eaaec458784231ba29efc2a05, type: 3}
+  bellDelayRange: {x: 0.8, y: 1.4}
+  star1Threshold: 1040
+  star2Threshold: 1690
+  star3Threshold: 2210
+  rounds:
+  - {fileID: 1712000811}
+  - {fileID: 1712000821}
+  - {fileID: 1712000831}
+  - {fileID: 1712000841}
+  - {fileID: 1712000851}
+--- !u!4 &1712000802
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000800}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1712000812}
+  - {fileID: 1712000822}
+  - {fileID: 1712000832}
+  - {fileID: 1712000842}
+  - {fileID: 1712000852}
+  m_Father: {fileID: 1702143761}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1712000810
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1712000812}
+  - component: {fileID: 1712000811}
+  m_Layer: 0
+  m_Name: Round1_bungler
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1712000811
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000810}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f8c2e1a9b7d4c65a0e3f6b8d1c24a57, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoundDefinition
+  enemyId: bungler
+  enemyNameEn: Bungler
+  enemyNameRu: "\u041D\u0435\u0434\u043E\u0442\u0451\u043F\u0430"
+  enemySprite: {fileID: 7301718291922940850, guid: 754a83e67d2553346a5571b6ef6e4f38, type: 3}
+  enemyShotSprite: {fileID: 7301718291922940850, guid: d612a3b5c5894264aba01915eb3210e7, type: 3}
+  enemyReactionTime: 3.909
+  enemyMissChance: 0.39
+  guaranteedOpeningMisses: 1
+  lives: 1
+  companions: []
+--- !u!4 &1712000812
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000810}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1712000802}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1712000820
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1712000822}
+  - component: {fileID: 1712000821}
+  m_Layer: 0
+  m_Name: Round2_rancher
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1712000821
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000820}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f8c2e1a9b7d4c65a0e3f6b8d1c24a57, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoundDefinition
+  enemyId: rancher
+  enemyNameEn: Red Meg
+  enemyNameRu: "Рыжая Мэг"
+  enemySprite: {fileID: 21370002, guid: 1a1d1d788c4146aebc9ab6b025e9a0f2, type: 3}
+  enemyShotSprite: {fileID: 21371002, guid: 80caf01ae7db4ea69ed0ff645792b635, type: 3}
+  flashPosition: {x: 0.387, y: 0.52}
+  enemyReactionTime: 3.327
+  enemyMissChance: 0.34
+  guaranteedOpeningMisses: 0
+  lives: 2
+  companions:
+  - {fileID: 1712000811}
+--- !u!4 &1712000822
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000820}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1712000802}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1712000830
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1712000832}
+  - component: {fileID: 1712000831}
+  m_Layer: 0
+  m_Name: Round3_porter
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1712000831
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000830}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f8c2e1a9b7d4c65a0e3f6b8d1c24a57, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoundDefinition
+  enemyId: porter
+  enemyNameEn: Steam Buck
+  enemyNameRu: "Бак Паровоз"
+  enemySprite: {fileID: 21370000, guid: 1a1d1d788c4146aebc9ab6b025e9a0f2, type: 3}
+  enemyShotSprite: {fileID: 21371000, guid: 80caf01ae7db4ea69ed0ff645792b635, type: 3}
+  flashPosition: {x: 0.405, y: 0.52}
+  enemyReactionTime: 3.173
+  enemyMissChance: 0.293
+  guaranteedOpeningMisses: 0
+  lives: 2
+  companions:
+  - {fileID: 1712000821}
+--- !u!4 &1712000832
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000830}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1712000802}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1712000840
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1712000842}
+  - component: {fileID: 1712000841}
+  m_Layer: 0
+  m_Name: Round4_gunslinger
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1712000841
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000840}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f8c2e1a9b7d4c65a0e3f6b8d1c24a57, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoundDefinition
+  enemyId: gunslinger
+  enemyNameEn: Gunslinger
+  enemyNameRu: "\u0421\u0442\u0440\u0435\u043B\u043E\u043A"
+  enemySprite: {fileID: 7035457304553281669, guid: 2164566f0e999e8469cbe145c07e54ef, type: 3}
+  enemyShotSprite: {fileID: 7035457304553281669, guid: ca1496b0e4aa419c90d9826ada15bdd3, type: 3}
+  enemyReactionTime: 3.032
+  enemyMissChance: 0.243
+  guaranteedOpeningMisses: 0
+  lives: 1
+  companions:
+  - {fileID: 1712000831}
+--- !u!4 &1712000842
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000840}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1712000802}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1712000850
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1712000852}
+  - component: {fileID: 1712000851}
+  m_Layer: 0
+  m_Name: Round5_baron
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1712000851
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000850}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f8c2e1a9b7d4c65a0e3f6b8d1c24a57, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoundDefinition
+  enemyId: baron
+  enemyNameEn: Baron Black
+  enemyNameRu: "Барон Блэк"
+  enemySprite: {fileID: 21370004, guid: 1a1d1d788c4146aebc9ab6b025e9a0f2, type: 3}
+  enemyShotSprite: {fileID: 21371004, guid: 80caf01ae7db4ea69ed0ff645792b635, type: 3}
+  flashPosition: {x: 0.36, y: 0.52}
+  enemyReactionTime: 2.673
+  enemyMissChance: 0.198
+  guaranteedOpeningMisses: 0
+  lives: 3
+  companions:
+  - {fileID: 1712000841}
+  - {fileID: 1712000831}
+--- !u!4 &1712000852
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000850}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1712000802}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1712000900
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1712000902}
+  - component: {fileID: 1712000901}
+  m_Layer: 0
+  m_Name: RiverBend
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1712000901
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000900}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 310323062}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LevelDefinition
+  cityId: riverbend
+  townIcon: {fileID: 21370012, guid: 53e440a52b99ab0330746af002af2a2c, type: 3}
+  displayNameEn: River Bend
+  displayNameRu: "Речной Изгиб"
+  backgroundHorizontal: {fileID: 21300000, guid: 8d3d6aabf32c49f0a87be77646c2cd06, type: 3}
+  backgroundVertical: {fileID: 21300000, guid: ab4df60eaaec458784231ba29efc2a06, type: 3}
+  bellDelayRange: {x: 0.8, y: 1.4}
+  star1Threshold: 1120
+  star2Threshold: 1820
+  star3Threshold: 2380
+  rounds:
+  - {fileID: 1712000911}
+  - {fileID: 1712000921}
+  - {fileID: 1712000931}
+  - {fileID: 1712000941}
+  - {fileID: 1712000951}
+--- !u!4 &1712000902
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000900}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1712000912}
+  - {fileID: 1712000922}
+  - {fileID: 1712000932}
+  - {fileID: 1712000942}
+  - {fileID: 1712000952}
+  m_Father: {fileID: 1702143761}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1712000910
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1712000912}
+  - component: {fileID: 1712000911}
+  m_Layer: 0
+  m_Name: Round1_rancher
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1712000911
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000910}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f8c2e1a9b7d4c65a0e3f6b8d1c24a57, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoundDefinition
+  enemyId: rancher
+  enemyNameEn: Red Meg
+  enemyNameRu: "Рыжая Мэг"
+  enemySprite: {fileID: 21370002, guid: 1a1d1d788c4146aebc9ab6b025e9a0f2, type: 3}
+  enemyShotSprite: {fileID: 21371002, guid: 80caf01ae7db4ea69ed0ff645792b635, type: 3}
+  flashPosition: {x: 0.387, y: 0.52}
+  enemyReactionTime: 3.723
+  enemyMissChance: 0.37
+  guaranteedOpeningMisses: 1
+  lives: 1
+  companions:
+  - {fileID: 1712000951}
+--- !u!4 &1712000912
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000910}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1712000902}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1712000920
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1712000922}
+  - component: {fileID: 1712000921}
+  m_Layer: 0
+  m_Name: Round2_cowboy
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1712000921
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000920}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f8c2e1a9b7d4c65a0e3f6b8d1c24a57, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoundDefinition
+  enemyId: cowboy
+  enemyNameEn: Cowboy
+  enemyNameRu: "\u041A\u043E\u0432\u0431\u043E\u0439"
+  enemySprite: {fileID: -3396330687701969203, guid: a7be1bb689251a34fa530dfee4b307a8, type: 3}
+  enemyShotSprite: {fileID: -3396330687701969203, guid: 20c0d5c5005d4323b196be864b3aecad, type: 3}
+  enemyReactionTime: 3.118
+  enemyMissChance: 0.32
+  guaranteedOpeningMisses: 0
+  lives: 2
+  companions: []
+--- !u!4 &1712000922
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000920}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1712000902}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1712000930
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1712000932}
+  - component: {fileID: 1712000931}
+  m_Layer: 0
+  m_Name: Round3_porter
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1712000931
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000930}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f8c2e1a9b7d4c65a0e3f6b8d1c24a57, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoundDefinition
+  enemyId: porter
+  enemyNameEn: Steam Buck
+  enemyNameRu: "Бак Паровоз"
+  enemySprite: {fileID: 21370000, guid: 1a1d1d788c4146aebc9ab6b025e9a0f2, type: 3}
+  enemyShotSprite: {fileID: 21371000, guid: 80caf01ae7db4ea69ed0ff645792b635, type: 3}
+  flashPosition: {x: 0.405, y: 0.52}
+  enemyReactionTime: 2.982
+  enemyMissChance: 0.272
+  guaranteedOpeningMisses: 0
+  lives: 2
+  companions:
+  - {fileID: 1712000921}
+--- !u!4 &1712000932
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000930}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1712000902}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1712000940
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1712000942}
+  - component: {fileID: 1712000941}
+  m_Layer: 0
+  m_Name: Round4_baron
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1712000941
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000940}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f8c2e1a9b7d4c65a0e3f6b8d1c24a57, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoundDefinition
+  enemyId: baron
+  enemyNameEn: Baron Black
+  enemyNameRu: "Барон Блэк"
+  enemySprite: {fileID: 21370004, guid: 1a1d1d788c4146aebc9ab6b025e9a0f2, type: 3}
+  enemyShotSprite: {fileID: 21371004, guid: 80caf01ae7db4ea69ed0ff645792b635, type: 3}
+  flashPosition: {x: 0.36, y: 0.52}
+  enemyReactionTime: 2.855
+  enemyMissChance: 0.222
+  guaranteedOpeningMisses: 0
+  lives: 3
+  companions:
+  - {fileID: 1712000931}
+--- !u!4 &1712000942
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000940}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1712000902}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1712000950
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1712000952}
+  - component: {fileID: 1712000951}
+  m_Layer: 0
+  m_Name: Round5_gunslinger
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1712000951
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000950}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f8c2e1a9b7d4c65a0e3f6b8d1c24a57, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoundDefinition
+  enemyId: gunslinger
+  enemyNameEn: Gunslinger
+  enemyNameRu: "\u0421\u0442\u0440\u0435\u043B\u043E\u043A"
+  enemySprite: {fileID: 3277047735096953772, guid: 30b86002b68e73f408aa7c72804805f1, type: 3}
+  enemyShotSprite: {fileID: 3277047735096953772, guid: ef4f95bf513b451081acf95c997d74a6, type: 3}
+  enemyReactionTime: 2.482
+  enemyMissChance: 0.175
+  guaranteedOpeningMisses: 0
+  lives: 2
+  companions:
+  - {fileID: 1712000941}
+  - {fileID: 1712000931}
+--- !u!4 &1712000952
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712000950}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1712000902}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1712001000
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1712001002}
+  - component: {fileID: 1712001001}
+  m_Layer: 0
+  m_Name: BlackGold
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1712001001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712001000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 310323062}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LevelDefinition
+  cityId: blackgold
+  townIcon: {fileID: 21370014, guid: 53e440a52b99ab0330746af002af2a2c, type: 3}
+  displayNameEn: Black Gold
+  displayNameRu: "Чёрное Золото"
+  backgroundHorizontal: {fileID: 21300000, guid: 8d3d6aabf32c49f0a87be77646c2cd07, type: 3}
+  backgroundVertical: {fileID: 21300000, guid: ab4df60eaaec458784231ba29efc2a07, type: 3}
+  bellDelayRange: {x: 0.8, y: 1.4}
+  star1Threshold: 1440
+  star2Threshold: 2340
+  star3Threshold: 3060
+  rounds:
+  - {fileID: 1712001011}
+  - {fileID: 1712001021}
+  - {fileID: 1712001031}
+  - {fileID: 1712001041}
+  - {fileID: 1712001051}
+--- !u!4 &1712001002
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712001000}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1712001012}
+  - {fileID: 1712001022}
+  - {fileID: 1712001032}
+  - {fileID: 1712001042}
+  - {fileID: 1712001052}
+  m_Father: {fileID: 1702143761}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1712001010
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1712001012}
+  - component: {fileID: 1712001011}
+  m_Layer: 0
+  m_Name: Round1_cowboy
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1712001011
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712001010}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f8c2e1a9b7d4c65a0e3f6b8d1c24a57, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoundDefinition
+  enemyId: cowboy
+  enemyNameEn: Cowboy
+  enemyNameRu: "\u041A\u043E\u0432\u0431\u043E\u0439"
+  enemySprite: {fileID: 6312761924829745431, guid: 532ba7e07ec38724a87e8ac8d451cc2b, type: 3}
+  enemyShotSprite: {fileID: 6312761924829745431, guid: d4839a9c1faf482c996c9137b6c60a51, type: 3}
+  enemyReactionTime: 3.536
+  enemyMissChance: 0.35
+  guaranteedOpeningMisses: 1
+  lives: 1
+  companions: []
+--- !u!4 &1712001012
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712001010}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1712001002}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1712001020
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1712001022}
+  - component: {fileID: 1712001021}
+  m_Layer: 0
+  m_Name: Round2_porter
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1712001021
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712001020}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f8c2e1a9b7d4c65a0e3f6b8d1c24a57, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoundDefinition
+  enemyId: porter
+  enemyNameEn: Steam Buck
+  enemyNameRu: "Бак Паровоз"
+  enemySprite: {fileID: 21370000, guid: 1a1d1d788c4146aebc9ab6b025e9a0f2, type: 3}
+  enemyShotSprite: {fileID: 21371000, guid: 80caf01ae7db4ea69ed0ff645792b635, type: 3}
+  flashPosition: {x: 0.405, y: 0.52}
+  enemyReactionTime: 2.909
+  enemyMissChance: 0.3
+  guaranteedOpeningMisses: 0
+  lives: 2
+  companions:
+  - {fileID: 1712001011}
+--- !u!4 &1712001022
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712001020}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1712001002}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1712001030
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1712001032}
+  - component: {fileID: 1712001031}
+  m_Layer: 0
+  m_Name: Round3_baron
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1712001031
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712001030}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f8c2e1a9b7d4c65a0e3f6b8d1c24a57, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoundDefinition
+  enemyId: baron
+  enemyNameEn: Baron Black
+  enemyNameRu: "Барон Блэк"
+  enemySprite: {fileID: 21370004, guid: 1a1d1d788c4146aebc9ab6b025e9a0f2, type: 3}
+  enemyShotSprite: {fileID: 21371004, guid: 80caf01ae7db4ea69ed0ff645792b635, type: 3}
+  flashPosition: {x: 0.36, y: 0.52}
+  enemyReactionTime: 2.791
+  enemyMissChance: 0.251
+  guaranteedOpeningMisses: 0
+  lives: 3
+  companions:
+  - {fileID: 1712001021}
+--- !u!4 &1712001032
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712001030}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1712001002}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1712001040
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1712001042}
+  - component: {fileID: 1712001041}
+  m_Layer: 0
+  m_Name: Round4_rancher
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1712001041
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712001040}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f8c2e1a9b7d4c65a0e3f6b8d1c24a57, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoundDefinition
+  enemyId: rancher
+  enemyNameEn: Red Meg
+  enemyNameRu: "Рыжая Мэг"
+  enemySprite: {fileID: 21370002, guid: 1a1d1d788c4146aebc9ab6b025e9a0f2, type: 3}
+  enemyShotSprite: {fileID: 21371002, guid: 80caf01ae7db4ea69ed0ff645792b635, type: 3}
+  flashPosition: {x: 0.387, y: 0.52}
+  enemyReactionTime: 2.677
+  enemyMissChance: 0.201
+  guaranteedOpeningMisses: 0
+  lives: 2
+  companions:
+  - {fileID: 1712001031}
+  - {fileID: 1712001021}
+--- !u!4 &1712001042
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712001040}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1712001002}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1712001050
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1712001052}
+  - component: {fileID: 1712001051}
+  m_Layer: 0
+  m_Name: Round5_gunslinger
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1712001051
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712001050}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f8c2e1a9b7d4c65a0e3f6b8d1c24a57, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoundDefinition
+  enemyId: gunslinger
+  enemyNameEn: Gunslinger
+  enemyNameRu: "\u0421\u0442\u0440\u0435\u043B\u043E\u043A"
+  enemySprite: {fileID: 8697764379958554524, guid: 2027a5ef0af646f4799bbbdf0acb09d4, type: 3}
+  enemyShotSprite: {fileID: 8697764379958554524, guid: 939adcfe4ba2426eba10d6f0f3b05937, type: 3}
+  enemyReactionTime: 2.291
+  enemyMissChance: 0.153
+  guaranteedOpeningMisses: 0
+  lives: 3
+  companions:
+  - {fileID: 1712001041}
+  - {fileID: 1712001031}
+  - {fileID: 1712001021}
+--- !u!4 &1712001052
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712001050}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1712001002}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1712001100
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1712001102}
+  - component: {fileID: 1712001101}
+  m_Layer: 0
+  m_Name: Goldcrest
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1712001101
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712001100}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 310323062}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LevelDefinition
+  cityId: goldcrest
+  townIcon: {fileID: 21370016, guid: 53e440a52b99ab0330746af002af2a2c, type: 3}
+  displayNameEn: Goldcrest
+  displayNameRu: "Золотой Венец"
+  backgroundHorizontal: {fileID: 21300000, guid: 8d3d6aabf32c49f0a87be77646c2cd08, type: 3}
+  backgroundVertical: {fileID: 21300000, guid: ab4df60eaaec458784231ba29efc2a08, type: 3}
+  bellDelayRange: {x: 0.8, y: 1.4}
+  star1Threshold: 1664
+  star2Threshold: 2704
+  star3Threshold: 3536
+  rounds:
+  - {fileID: 1712001111}
+  - {fileID: 1712001121}
+  - {fileID: 1712001131}
+  - {fileID: 1712001141}
+  - {fileID: 1712001151}
+--- !u!4 &1712001102
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712001100}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1712001112}
+  - {fileID: 1712001122}
+  - {fileID: 1712001132}
+  - {fileID: 1712001142}
+  - {fileID: 1712001152}
+  m_Father: {fileID: 1702143761}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1712001110
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1712001112}
+  - component: {fileID: 1712001111}
+  m_Layer: 0
+  m_Name: Round1_porter
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1712001111
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712001110}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f8c2e1a9b7d4c65a0e3f6b8d1c24a57, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoundDefinition
+  enemyId: porter
+  enemyNameEn: Steam Buck
+  enemyNameRu: "Бак Паровоз"
+  enemySprite: {fileID: 21370000, guid: 1a1d1d788c4146aebc9ab6b025e9a0f2, type: 3}
+  enemyShotSprite: {fileID: 21371000, guid: 80caf01ae7db4ea69ed0ff645792b635, type: 3}
+  flashPosition: {x: 0.405, y: 0.52}
+  enemyReactionTime: 3.35
+  enemyMissChance: 0.33
+  guaranteedOpeningMisses: 1
+  lives: 1
+  companions: []
+--- !u!4 &1712001112
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712001110}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1712001102}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1712001120
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1712001122}
+  - component: {fileID: 1712001121}
+  m_Layer: 0
+  m_Name: Round2_rancher
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1712001121
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712001120}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f8c2e1a9b7d4c65a0e3f6b8d1c24a57, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoundDefinition
+  enemyId: rancher
+  enemyNameEn: Red Meg
+  enemyNameRu: "Рыжая Мэг"
+  enemySprite: {fileID: 21370002, guid: 1a1d1d788c4146aebc9ab6b025e9a0f2, type: 3}
+  enemyShotSprite: {fileID: 21371002, guid: 80caf01ae7db4ea69ed0ff645792b635, type: 3}
+  flashPosition: {x: 0.387, y: 0.52}
+  enemyReactionTime: 2.7
+  enemyMissChance: 0.28
+  guaranteedOpeningMisses: 0
+  lives: 2
+  companions:
+  - {fileID: 1712001111}
+--- !u!4 &1712001122
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712001120}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1712001102}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1712001130
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1712001132}
+  - component: {fileID: 1712001131}
+  m_Layer: 0
+  m_Name: Round3_baron
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1712001131
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712001130}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f8c2e1a9b7d4c65a0e3f6b8d1c24a57, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoundDefinition
+  enemyId: baron
+  enemyNameEn: Baron Black
+  enemyNameRu: "Барон Блэк"
+  enemySprite: {fileID: 21370004, guid: 1a1d1d788c4146aebc9ab6b025e9a0f2, type: 3}
+  enemyShotSprite: {fileID: 21371004, guid: 80caf01ae7db4ea69ed0ff645792b635, type: 3}
+  flashPosition: {x: 0.36, y: 0.52}
+  enemyReactionTime: 2.6
+  enemyMissChance: 0.23
+  guaranteedOpeningMisses: 0
+  lives: 3
+  companions:
+  - {fileID: 1712001121}
+  - {fileID: 1712001111}
+--- !u!4 &1712001132
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712001130}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1712001102}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1712001140
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1712001142}
+  - component: {fileID: 1712001141}
+  m_Layer: 0
+  m_Name: Round4_gunslinger
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1712001141
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712001140}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f8c2e1a9b7d4c65a0e3f6b8d1c24a57, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoundDefinition
+  enemyId: gunslinger
+  enemyNameEn: Gunslinger
+  enemyNameRu: "\u0421\u0442\u0440\u0435\u043B\u043E\u043A"
+  enemySprite: {fileID: 7035457304553281669, guid: 2164566f0e999e8469cbe145c07e54ef, type: 3}
+  enemyShotSprite: {fileID: 7035457304553281669, guid: ca1496b0e4aa419c90d9826ada15bdd3, type: 3}
+  enemyReactionTime: 2.5
+  enemyMissChance: 0.18
+  guaranteedOpeningMisses: 0
+  lives: 3
+  companions:
+  - {fileID: 1712001131}
+  - {fileID: 1712001121}
+--- !u!4 &1712001142
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712001140}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1712001102}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1712001150
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1712001152}
+  - component: {fileID: 1712001151}
+  m_Layer: 0
+  m_Name: Round5_SilasCrown
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1712001151
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712001150}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f8c2e1a9b7d4c65a0e3f6b8d1c24a57, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoundDefinition
+  enemyId: crown
+  enemyNameEn: Silas Crown
+  enemyNameRu: "Сайлас Краун"
+  enemySprite: {fileID: 21373004, guid: 173d837abcde4986954b192844a283a1, type: 3}
+  enemyShotSprite: {fileID: 21373008, guid: 173d837abcde4986954b192844a283a2, type: 3}
+  flashPosition: {x: 0.20, y: 0.60}
+  gangLeader: 1
+  enemyReactionTime: 2.1
+  enemyMissChance: 0.13
+  guaranteedOpeningMisses: 0
+  lives: 3
+  companions:
+  - {fileID: 1712001141}
+  - {fileID: 1712001131}
+  - {fileID: 1712001121}
+--- !u!4 &1712001152
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1712001150}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1712001102}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

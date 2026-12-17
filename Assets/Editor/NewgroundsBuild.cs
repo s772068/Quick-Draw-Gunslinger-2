@@ -9,6 +9,8 @@ using UnityEngine;
 
 public static class NewgroundsBuild
 {
+    internal static bool IsBuilding { get; private set; }
+
     [MenuItem("QDG2/WebGL Platform/Build Newgrounds ZIP")]
     public static void Build()
     {
@@ -22,6 +24,7 @@ public static class NewgroundsBuild
 
         try
         {
+            IsBuilding = true;
             PlayerSettings.WebGL.template = "PROJECT:QDG2_NG";
             PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
             PlayerSettings.WebGL.decompressionFallback = true;
@@ -38,6 +41,7 @@ public static class NewgroundsBuild
         }
         finally
         {
+            IsBuilding = false;
             PlayerSettings.WebGL.template = template;
             PlayerSettings.WebGL.compressionFormat = compression;
             PlayerSettings.WebGL.decompressionFallback = fallback;

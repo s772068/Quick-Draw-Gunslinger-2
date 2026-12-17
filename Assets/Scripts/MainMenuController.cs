@@ -570,10 +570,16 @@ public class MainMenuController : MonoBehaviour
         return sb.ToString();
     }
 
+    internal static void StartNewRun()
+    {
+        WorldRun.Begin();
+        StartCity(0, "GameScene");
+    }
+
     internal static void StartCity(int cityIndex, string gameSceneName)
     {
         bool run = WorldRun.Current == WorldRun.Stage.Map;
-        if (cityIndex < 0 || cityIndex >= 3 || (run ? cityIndex != WorldRun.City : !CityProgress.IsUnlocked(cityIndex)))
+        if (cityIndex < 0 || cityIndex > WorldRun.LastCity || (run ? cityIndex != WorldRun.City : !CityProgress.IsUnlocked(cityIndex)))
             return;
 
         if (run)
@@ -593,8 +599,8 @@ public class MainMenuController : MonoBehaviour
             return;
 
         int count = StarsNetWorth.Instance != null
-            ? StarsNetWorth.Instance.StarsForTotal(CityProgress.BestRun)
-            : StarThresholds.Count(CityProgress.BestRun, 100, 200, 300);
+            ? StarsNetWorth.Instance.StarsForTotal(CityProgress.LifetimeBestRun)
+            : StarThresholds.Count(CityProgress.LifetimeBestRun, 100, 200, 300);
         string value = FormatStars(count);
         var text = stars.GetComponent<TMP_Text>();
         if (text != null)

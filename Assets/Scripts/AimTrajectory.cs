@@ -2,11 +2,15 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// Crosshair path: Start → Second → Middle → Third → Start → …
-/// Constant speed so Middle is first reached at TimeToMiddle seconds from Pull.
+/// The campaign loops through the target twice. The lesson keeps its guided path.
 /// </summary>
 public static class AimTrajectory
 {
+    public const float ShakeLimit = 1.1f;
+
+    public static float SweepRadius(float bodyWidth, float radius) =>
+        Mathf.Max(bodyWidth * .61f, radius);
+
     public enum WaypointSelection
     {
         OppositeQuadrants = 0,
@@ -17,14 +21,96 @@ public static class AimTrajectory
     public struct Path
     {
         public Vector2 Middle;
+        public Vector2 First;
         public float Radius;
         public Vector2 Start;
         public Vector2 Second;
         public Vector2 Third;
         public float Speed;
         public List<Vector2> Samples;
+        public float LengthToFirst;
         public float LengthToMiddle;
         public float TotalLength;
+
+        public void Recenter(Vector2 middle)
+        {
+            Vector2 shift = middle - Middle;
+            Middle = middle;
+            Start += shift;
+            Second += shift;
+            Third += shift;
+            for (int i = 0; i < Samples.Count; i++)
+                Samples[i] += shift;
+        }
+    }
+
+    // Roll the shape only once per encounter. A new pose or opponent can then
+    // change the two contact points without rolling a different curve or clock.
+    public sealed class DoublePass
+    {
+        private const int Steps = 40;
+        private readonly float direction, nearHeight, farHeight, timeToMiddle;
+        private readonly Vector2 nearTangent, firstTangent, farTangent, returnTangent;
+        private readonly List<Vector2> points = new List<Vector2>(4 * Steps + 1);
+
+        public DoublePass(WaypointSelection selection, float timeToMiddle)
+        {
+            this.timeToMiddle = Mathf.Max(.05f, timeToMiddle);
+            PickSecondThird(Vector2.zero, 1f, selection, out var a, out var b);
+            direction = Random.value < .5f ? -1f : 1f;
+            // Keep the side turns outside the body. The waypoint heights,
+            // tangent directions and independent loop widths vary each duel.
+            nearHeight = .52f * a.y - .12f;
+            farHeight = .52f * b.y - .12f;
+            nearTangent = Vector2.up * Random.Range(.32f, .62f) * (a.x < 0f ? -1f : 1f);
+            farTangent = Vector2.up * Random.Range(.32f, .62f) * (b.x < 0f ? -1f : 1f);
+            firstTangent = new Vector2(direction * Random.Range(.38f, .65f), Random.Range(-.34f, .34f));
+            returnTangent = new Vector2(-direction * Random.Range(.38f, .65f), Random.Range(-.42f, .42f));
+        }
+
+        public Path Fit(Rect body, float radius, Vector2 first, Vector2 middle)
+        {
+            float r = SweepRadius(body.width, radius);
+            Vector2 start = Turn(-direction, nearHeight);
+            Vector2 far = Turn(direction, farHeight);
+            points.Clear();
+            points.Add(start);
+            // Shared tangents keep the joins smooth, including the loop seam.
+            Segment(start, nearTangent, first, firstTangent);
+            Segment(first, firstTangent, far, farTangent);
+            Segment(far, farTangent, middle, returnTangent);
+            Segment(middle, returnTangent, start, nearTangent);
+            float firstLength = PolyLength(points, 0, Steps);
+            float middleLength = firstLength + PolyLength(points, Steps, 3 * Steps);
+            return new Path
+            {
+                Middle = middle, First = first, Radius = r, Start = start, Second = far, Third = first,
+                Samples = points, LengthToFirst = firstLength, LengthToMiddle = middleLength,
+                TotalLength = middleLength + PolyLength(points, 3 * Steps, 4 * Steps),
+                Speed = middleLength / timeToMiddle
+            };
+
+            Vector2 Turn(float side, float height)
+            {
+                float extent = Mathf.Max(body.width * .54f, r * Mathf.Sqrt(1f - height * height));
+                return new Vector2(body.center.x + side * extent, middle.y + height * r);
+            }
+
+            void Segment(Vector2 from, Vector2 outgoing, Vector2 to, Vector2 incoming)
+            {
+                Vector2 c1 = from + r * outgoing;
+                Vector2 c2 = to - r * incoming;
+                for (int i = 1; i < Steps; i++)
+                {
+                    float t = i / (float)Steps;
+                    float u = 1f - t;
+                    Vector2 p = u * u * u * from + 3f * u * u * t * c1
+                        + 3f * u * t * t * c2 + t * t * t * to;
+                    points.Add(middle + Vector2.ClampMagnitude(p - middle, r * ShakeLimit));
+                }
+                points.Add(to);
+            }
+        }
     }
 
     public static Path Build(RectTransform enemyBody, float radius, float timeToMiddle,
@@ -94,22 +180,18 @@ public static class AimTrajectory
     public static Vector2 ClampToAllowedCircle(Path path, Vector2 pos)
     {
         Vector2 delta = pos - path.Middle;
-        float max = path.Radius * 1.1f;
+        float max = path.Radius * ShakeLimit;
         float mag = delta.magnitude;
         if (mag <= max || mag < 0.0001f)
             return pos;
         return path.Middle + delta / mag * max;
     }
 
-    public static Vector2 MiddlePointLocal(RectTransform enemyBody)
-    {
-        if (enemyBody == null)
-            return Vector2.zero;
-        Rect rect = enemyBody.rect;
-        float x = rect.xMin + rect.width * 0.5f;
-        float y = rect.yMax - rect.height * 0.33f;
-        return new Vector2(x, y);
-    }
+    public static Vector2 MiddlePointLocal(RectTransform enemyBody) =>
+        enemyBody == null ? Vector2.zero : MiddlePointLocal(enemyBody.rect);
+
+    public static Vector2 MiddlePointLocal(Rect rect) =>
+        new Vector2(rect.center.x, rect.yMax - rect.height * .33f);
 
     private static void PickSecondThird(Vector2 middle, float r, WaypointSelection waypointSelection,
         out Vector2 second, out Vector2 third)
@@ -184,7 +266,7 @@ public static class AimTrajectory
             float t = i / (float)steps;
             Vector2 p = Quad(from, ctrl, to, t);
             Vector2 d = p - circleCenter;
-            float max = radiusLimit * 1.1f;
+            float max = radiusLimit * ShakeLimit;
             if (d.magnitude > max)
                 p = circleCenter + d.normalized * max;
             samples.Add(p);

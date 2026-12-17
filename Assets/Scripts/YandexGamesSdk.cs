@@ -18,6 +18,13 @@ public class YandexGamesSdk : MonoBehaviour
     public static string SdkLanguage { get; private set; } = "en";
     public static bool PlatformPaused { get; private set; }
 
+#if UNITY_WEBGL && !UNITY_EDITOR
+    [DllImport("__Internal")] private static extern int Qdg_IsMobileDevice();
+    public static bool IsMobileDevice => Qdg_IsMobileDevice() != 0;
+#else
+    public static bool IsMobileDevice => Application.isMobilePlatform;
+#endif
+
     public static event Action PlatformPausedChanged;
     public static event Action SdkReady;
 

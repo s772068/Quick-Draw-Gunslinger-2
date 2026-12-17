@@ -15,10 +15,13 @@ public class HttpLeaderboards : MonoBehaviour
     public const string FastestBoard = "fastest";
     public const string SteadyBoard = "steady";
 
-    private const string BaseUrl = "https://qdg2-leaderboards.s772068.workers.dev";
+    // Keep in sync with VERSION in the Worker. Never reuse an earlier season's queue.
+    internal const string Version = "v2";
+    private const string BaseUrl = "https://qdg2-leaderboards.s772068.workers.dev/" + Version;
 
     public static HttpLeaderboards Instance { get; private set; }
     public static event Action<string, bool> DeliveryCompleted;
+    internal static event Action<int, ScoreResponse> RunDelivered;
 
 #if UNITY_WEBGL && !UNITY_EDITOR && NEWGROUNDS
     [DllImport("__Internal")]
@@ -49,18 +52,14 @@ public class HttpLeaderboards : MonoBehaviour
         }
     }
 
-    private static readonly string[] CityBoards =
-    {
-        LevelSystem.CityBoardId(0), LevelSystem.CityBoardId(1), LevelSystem.CityBoardId(2)
-    };
+    private static readonly string[] CityBoards = LevelSystem.Cities;
     private static readonly string[] PendingBoards =
-    {
-        CityBoards[0], CityBoards[1], CityBoards[2], FastestBoard, RichestBoard
-    };
+        new System.Collections.Generic.List<string>(CityBoards) { FastestBoard }.ToArray();
     private bool _flushing;
+    private bool _sendingRun;
 
-    private static string PendingKey(string board) => "QDG2_LeaderboardPending_" + board;
-    private static string ConfirmedKey(string board) => "QDG2_LeaderboardConfirmed_" + board;
+    private static string PendingKey(string board) => "QDG2_LeaderboardPending_" + Version + "_" + board;
+    private static string ConfirmedKey(string board) => "QDG2_LeaderboardConfirmed_" + Version + "_" + board;
 
     public static bool HasPendingRecord(string board) =>
         SupportsScoreSubmission && PlayerPrefs.HasKey(PendingKey(board));
@@ -109,7 +108,7 @@ public class HttpLeaderboards : MonoBehaviour
         if (!SupportsScoreSubmission)
             yield break;
 
-        // Older builds stored the records locally before this delivery queue existed.
+        // Only recover records from this season.
         QueueSavedRecords(completedCity: -1);
         PlayerPrefs.Save();
 
@@ -122,8 +121,28 @@ public class HttpLeaderboards : MonoBehaviour
 
     public void FlushPending()
     {
-        if (SupportsScoreSubmission && !_flushing && PlayerIdentity.HasNickname)
+        if (!SupportsScoreSubmission || !PlayerIdentity.HasNickname)
+            return;
+        // The results panel needs the returned rank now, even when city
+        // scores are still in flight or waiting for their retry.
+        if (!_sendingRun && HasPendingRecord(RichestBoard))
+            StartCoroutine(DeliverRun());
+        if (!_flushing)
             StartCoroutine(DeliverPending());
+    }
+
+    private IEnumerator DeliverRun()
+    {
+        _sendingRun = true;
+        string key = PendingKey(RichestBoard);
+        int score;
+        do
+        {
+            score = PlayerPrefs.GetInt(key);
+            yield return DeliverRecord(RichestBoard, score, PlayerIdentity.Nickname);
+            // A newer record may have arrived while this request was running.
+        } while (HasPendingRecord(RichestBoard) && PlayerPrefs.GetInt(key) > score);
+        _sendingRun = false;
     }
 
     private IEnumerator DeliverPending()
@@ -136,23 +155,28 @@ public class HttpLeaderboards : MonoBehaviour
             if (!PlayerPrefs.HasKey(key))
                 continue;
 
-            int score = PlayerPrefs.GetInt(key);
-            bool acknowledged = false;
-            yield return Submit(board, score, nick, ok => acknowledged = ok);
-            if (!acknowledged)
-            {
-                DeliveryCompleted?.Invoke(board, false);
-                continue;
-            }
-
-            PlayerPrefs.SetInt(ConfirmedKey(board), score);
-            if (PlayerPrefs.GetInt(key) == score)
-                PlayerPrefs.DeleteKey(key);
-            PlayerPrefs.Save();
-            LeaderboardCache.Refresh(board);
-            DeliveryCompleted?.Invoke(board, true);
+            yield return DeliverRecord(board, PlayerPrefs.GetInt(key), nick);
         }
         _flushing = false;
+    }
+
+    private IEnumerator DeliverRecord(string board, int score, string nick)
+    {
+        ScoreResponse response = null;
+        yield return PostScore(board, score, nick, result => response = result);
+        bool acknowledged = response != null && response.ok;
+        if (acknowledged)
+        {
+            PlayerPrefs.SetInt(ConfirmedKey(board), score);
+            if (PlayerPrefs.GetInt(PendingKey(board)) == score)
+                PlayerPrefs.DeleteKey(PendingKey(board));
+            PlayerPrefs.Save();
+        }
+        if (board == RichestBoard)
+            RunDelivered?.Invoke(score, response);
+        if (acknowledged)
+            LeaderboardCache.Refresh(board);
+        DeliveryCompleted?.Invoke(board, acknowledged);
     }
 
     [Serializable]
@@ -181,7 +205,7 @@ public class HttpLeaderboards : MonoBehaviour
     }
 
     [Serializable]
-    private class ScoreResponse
+    internal class ScoreResponse
     {
         public bool ok;
         public bool accepted;
@@ -245,11 +269,14 @@ public class HttpLeaderboards : MonoBehaviour
         StartCoroutine(LoadRoutine(board, page => callback?.Invoke(page.Ok ? page.UserRank : 0)));
     }
 
-    public IEnumerator Submit(string board, int score, string name, Action<bool> completed = null)
+    public IEnumerator Submit(string board, int score, string name, Action<bool> completed = null) =>
+        PostScore(board, score, name, result => completed?.Invoke(result != null && result.ok));
+
+    private IEnumerator PostScore(string board, int score, string name, Action<ScoreResponse> completed)
     {
         if (!OnlineAccessAllowed)
         {
-            completed?.Invoke(false);
+            completed?.Invoke(null);
             yield break;
         }
 
@@ -297,7 +324,7 @@ public class HttpLeaderboards : MonoBehaviour
 
             if (parsed == null || !parsed.ok)
                 Debug.LogWarning("HttpLeaderboards submit rejected for " + board);
-            completed?.Invoke(parsed != null && parsed.ok);
+            completed?.Invoke(parsed);
         }
     }
 

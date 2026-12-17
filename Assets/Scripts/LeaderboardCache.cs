@@ -16,6 +16,11 @@ public class LeaderboardCache : MonoBehaviour
     private static readonly Dictionary<string, YandexLeaderboards.BoardPage> Pages =
         new Dictionary<string, YandexLeaderboards.BoardPage>();
     private static readonly Dictionary<string, int> Requests = new Dictionary<string, int>();
+    private static readonly HashSet<string> FailedLoads = new HashSet<string>();
+
+    // Existing board views keep their cached rows on a network error. A result
+    // comparison must distinguish those rows from a fresh rank confirmation.
+    internal static bool IsStale(string board) => FailedLoads.Contains(board);
 
     public static void Refresh(string board, Action finished = null)
     {
@@ -32,6 +37,10 @@ public class LeaderboardCache : MonoBehaviour
         {
             if (Requests[board] == request)
             {
+                if (page.Ok)
+                    FailedLoads.Remove(board);
+                else
+                    FailedLoads.Add(board);
                 if (page.Ok || !Pages.TryGetValue(board, out var cached) || !cached.Ok)
                     Pages[board] = page;
                 BoardChanged?.Invoke(board);

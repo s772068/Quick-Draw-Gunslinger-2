@@ -14,7 +14,7 @@ public sealed class MapHelpOverlayEditor : Editor
     private static readonly string[] Steps =
     {
         "Off", "1. Map route", "2. City earnings", "3. Leaderboard button",
-        "4. City leaderboard", "5. Play town", "Shop balance"
+        "4. City leaderboard", "5. Play town", "Shop balance", "First shop visit", "Shooting range"
     };
 
     private static readonly string[] Languages = { "RU", "EN" };

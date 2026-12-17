@@ -1,13 +1,21 @@
-// ScoreSystem awards roundNumber * 100 / max(0.01, factTime), over rounds 1–5.
+const VERSION = "v2";
+// Keep the upper bound compatible with records submitted before the bounty system.
 const CITY_SCORE = { better: "higher", min: 0, max: 150000 };
 const BOARDS = {
-  sure: { better: "higher", min: 1, max: 500 },
   fastest: { better: "lower", min: 0, max: 120000 },
-  steady: { better: "lower", min: 1, max: 120000 },
   drycreek: CITY_SCORE,
   deadwell: CITY_SCORE,
   ravenrock: CITY_SCORE,
-  richest: { better: "higher", min: 1, max: 3 * CITY_SCORE.max },
+  copperpit: CITY_SCORE,
+  redrail: CITY_SCORE,
+  bluefalls: CITY_SCORE,
+  windranch: CITY_SCORE,
+  silverpeak: CITY_SCORE,
+  santabella: CITY_SCORE,
+  riverbend: CITY_SCORE,
+  blackgold: CITY_SCORE,
+  goldcrest: CITY_SCORE,
+  richest: { better: "higher", min: 1, max: 12 * CITY_SCORE.max },
 };
 const YANDEX_TLDS = new Set([
   "az", "by", "co.il", "com", "com.am", "com.ge", "com.tr", "ee", "fr", "kz",
@@ -27,22 +35,27 @@ export default {
 
     const url = new URL(request.url);
     const parts = url.pathname.split("/").filter(Boolean);
-    const board = parts[1];
+    // Unversioned builds retain their original rows throughout the rollout.
+    const current = parts[0] === VERSION;
+    if (current) parts.shift();
+    const id = parts[1];
 
-    if (parts[0] !== "boards" || !Object.hasOwn(BOARDS, board)) {
+    if (parts[0] !== "boards" || !Object.hasOwn(BOARDS, id)) {
       return json({ ok: false, error: "not found" }, 404, cors);
     }
+    const board = current ? VERSION + ":" + id : id;
+    const spec = BOARDS[id];
 
     try {
       if (request.method === "GET" && parts.length === 2) {
         const playerId = url.searchParams.get("playerId") || "";
-        const page = await loadBoard(env.DB, board, playerId);
+        const page = await loadBoard(env.DB, board, playerId, spec);
         return json({ ok: true, ...page }, 200, cors);
       }
 
       if (request.method === "POST" && parts.length === 3 && parts[2] === "score") {
         const body = await request.json().catch(() => null);
-        const result = await submit(env.DB, board, body);
+        const result = await submit(env.DB, board, body, spec);
         return json({ ok: true, ...result }, 200, cors);
       }
 
@@ -99,14 +112,13 @@ function sanitizeName(raw) {
   return name;
 }
 
-function orderBy(board) {
-  return BOARDS[board].better === "higher"
+function orderBy(spec) {
+  return spec.better === "higher"
     ? "score DESC, updated_at ASC, player_id ASC"
     : "score ASC, updated_at ASC, player_id ASC";
 }
 
-async function submit(db, board, body) {
-  const spec = BOARDS[board];
+async function submit(db, board, body, spec) {
   const playerId = String((body && body.playerId) || "").trim();
   const name = sanitizeName(body && body.name);
   const score = body?.score;
@@ -128,7 +140,7 @@ async function submit(db, board, body) {
     RETURNING score
   `).bind(board, playerId, name, score, Date.now()).first();
 
-  const rank = await rankOf(db, board, playerId);
+  const rank = await rankOf(db, board, playerId, spec);
   const row = await db.prepare(
     "SELECT score FROM scores WHERE board = ?1 AND player_id = ?2"
   ).bind(board, playerId).first();
@@ -136,10 +148,10 @@ async function submit(db, board, body) {
   return { accepted: changed !== null, best: row.score, rank };
 }
 
-async function rankOf(db, board, playerId) {
+async function rankOf(db, board, playerId, spec) {
   const row = await db.prepare(`
     WITH ranked AS (
-      SELECT player_id, ROW_NUMBER() OVER (ORDER BY ${orderBy(board)}) AS rank
+      SELECT player_id, ROW_NUMBER() OVER (ORDER BY ${orderBy(spec)}) AS rank
       FROM scores WHERE board = ?1
     )
     SELECT rank FROM ranked WHERE player_id = ?2
@@ -147,12 +159,12 @@ async function rankOf(db, board, playerId) {
   return row ? row.rank : 0;
 }
 
-async function loadBoard(db, board, playerId) {
+async function loadBoard(db, board, playerId, spec) {
   const safeId = ID_RE.test(playerId) ? playerId : "";
   const listed = await db.prepare(`
     WITH ranked AS (
       SELECT player_id, name, score,
-             ROW_NUMBER() OVER (ORDER BY ${orderBy(board)}) AS rank
+             ROW_NUMBER() OVER (ORDER BY ${orderBy(spec)}) AS rank
       FROM scores WHERE board = ?1
     ),
     me AS (
@@ -169,7 +181,7 @@ async function loadBoard(db, board, playerId) {
   `).bind(board, safeId).all();
 
   return {
-    userRank: await rankOf(db, board, safeId),
+    userRank: await rankOf(db, board, safeId, spec),
     entries: listed.results || [],
   };
 }

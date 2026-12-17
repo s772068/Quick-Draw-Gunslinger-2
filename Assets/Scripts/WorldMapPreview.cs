@@ -1,5 +1,4 @@
 using System.Collections;
-using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using TMPro;
 using UnityEngine;
@@ -7,86 +6,241 @@ using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 using HelpStep = MapHelpOverlay.Step;
+using static GalleryView;
 
-public sealed class WorldMapPreview : MonoBehaviour
+public sealed partial class WorldMapPreview : MonoBehaviour
 {
-    private const string GameSceneName = "GameScene";
-    private const float LockedBrightness = 0.82f;
+    public enum DifficultyProgression
+    {
+        [InspectorName("Исходная")] Original,
+        [InspectorName("Плавная · медленный старт")] GentleStart
+    }
+
+    [Header("Прогрессия сложности")]
+    [Tooltip("Плавная прогрессия вдвое замедляет первый раунд и возвращается к исходному темпу к началу 12-го города.")]
+    [SerializeField] private DifficultyProgression progression = DifficultyProgression.GentleStart;
+    internal static DifficultyProgression Progression { get; private set; }
+    private static bool progressionLoaded;
 
     internal static bool OpenMapOnLoad { private get; set; }
+    internal static bool RunLeaderboardOnLoad { private get; set; }
     internal static int? CityLeaderboardOnLoad { private get; set; }
-    internal static bool HideKeyboardHints { get; private set; }
 
-    [SerializeField] private GameObject menuScreen, mapScreen;
-    [SerializeField] private GameObject runShopModal, runResultModal;
-    [SerializeField] private Button mapHelpButton, shopHelpButton;
-    [SerializeField] private RectTransform cityEarningsPanel, cityLeaderboardPanel, shopBalance;
+    [SerializeField] private GalleryView gallery;
     [SerializeField] private MapHelpOverlay helpOverlay;
-    [SerializeField] private Sprite armorIcon, armorEquippedIcon;
-    [SerializeField] private Sprite wornColtIcon, wornColtEquippedIcon, wornColtUpgradeIcon;
-    [SerializeField] private Sprite gunslingersColtIcon, gunslingersColtEquippedIcon, gunslingersColtUpgradeIcon;
-    [SerializeField] private Sprite shopBuyIcon, shopBoughtIcon;
-    [SerializeField] private Button startButton, trainingButton, backButton, soundButton;
-    [SerializeField] private Sprite soundOn, soundOff;
-    [SerializeField] private Sprite[] ratings;
-    [SerializeField] private Image[] townPortraits;
-    [SerializeField] private TextMeshProUGUI[] townNames;
-    [SerializeField] private Button[] townButtons;
-    [SerializeField] private Image[] highlights;
-    [SerializeField] private Image[] townLocks;
-    [SerializeField] private Sprite citySecuredIcon;
-    [SerializeField] private RectTransform modal;
-    [SerializeField] private Button backdrop, mapPlay, modalPlay, close;
-    [SerializeField] private GameObject leaderboardModal;
-    [SerializeField] private Button leaderboardButton, balanceButton, leaderboardBackdrop, leaderboardClose;
-    [SerializeField] private Button totalNetWorthLeaderboard;
-    [SerializeField] private TextMeshProUGUI leaderboardTitle, leaderboardStatus;
-    [SerializeField] private TextMeshProUGUI[] leaderboardColumns;
-    [SerializeField] private TextMeshProUGUI mapName, mapMoney, modalName, modalMoney, totalBalance;
-    [SerializeField] private Image mapStars, modalStars, portrait, mapPlayIcon, modalPlayIcon;
-    [SerializeField] private Sprite lockedPlayIcon;
+    [SerializeField] private TMP_InputField nickname;
     [SerializeField] private AudioSource menuMusic;
+    [SerializeField] private AudioClip defeatTrumpet;
     [SerializeField] private AudioClip buttonClick;
 
     [Tooltip("In Editor Play Mode, treat the Start button as a first launch.")]
     [SerializeField] private bool simulateFirstLaunch;
 
-    [Tooltip("Hide the D, P, and F labels on duel buttons. Keyboard controls still work.")]
-    [SerializeField] private bool hideKeyboardHints;
+    private enum Page { Menu, Trail, Ranks, Shop, Confirm, Result, Defeat }
+    private static readonly WorldRun.Item[] Products =
+    {
+        WorldRun.Item.Worn, WorldRun.Item.Feint, WorldRun.Item.Armor, WorldRun.Item.BaseUpgrade, WorldRun.Item.Twin, WorldRun.Item.Eagle,
+        WorldRun.Item.Storm, WorldRun.Item.NewGun, WorldRun.Item.NewUpgrade
+    };
 
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetKeyboardHintSetting() => HideKeyboardHints = false;
+    private const string Shelf = "Shop/Catalog/Content/";
+    private RectTransform pulse;
+    private Page rankPage;
+    private bool resumeNickname;
+    private bool firstShopPending;
 
-    private TextMeshProUGUI mapPlayLabel, modalPlayLabel;
-    private Sprite mapPlaySprite, modalPlaySprite;
+    // Browsing other towns in the modal must not change the selection on the map.
+    private int rankTown;
+    private bool MenuRanks => page == Page.Ranks && rankPage == Page.Menu;
+    private bool PlayFromBoardAvailable => MenuRanks || (page == Page.Ranks && rankPage == Page.Trail
+        && WorldRun.Current == WorldRun.Stage.Map && !helpOverlay.gameObject.activeSelf);
+
+    private void AnimateUnlock()
+    {
+        if (pulse == null || page != Page.Trail || helpOverlay.gameObject.activeSelf)
+            return;
+        float t = Time.unscaledTime;
+        pulse.localScale = Vector3.one * (1.04f + .075f * Mathf.Sin(t * 4.4f));
+    }
+
+    private void ContinueFromKeyboard()
+    {
+        string action = page switch
+        {
+            Page.Menu => TrainingSession.IsFirstLaunch ? "First/Play" : "Return/Play",
+            Page.Trail => "Trail/Card/Play",
+            Page.Ranks when PlayFromBoardAvailable => "Ranks/Play",
+            Page.Shop => "Shop/Next",
+            Page.Confirm => "Confirm/Resume",
+            Page.Result => "Result/Play",
+            Page.Defeat => "Defeat/Play",
+            _ => null
+        };
+        if (action == null)
+            return;
+        var button = gallery.Get<Button>(action);
+        if (button.isActiveAndEnabled && button.IsInteractable())
+            button.onClick.Invoke();
+    }
+
+    private CanvasGroup mapInput;
+    private Page page;
     private int selected;
-    private Button leaderboardOrigin;
-    private bool returnToTownModal;
-    private string activeBoard;
-    private readonly List<TextMeshProUGUI[]> leaderboardRows = new List<TextMeshProUGUI[]>();
-    private GameObject runModal;
-    private bool runSubmitted;
-    private bool exitingRunResult;
+    private bool cityTab;
+    private string rankOrigin;
+    private bool leaving;
+    private bool submitted;
     private string sdkNickname;
-    private int cityBeforeHelp;
-    private bool mapHelpActive;
+    private int previousRunRank, previousRunBest;
+    private int runRank, serverBest;
+    private bool rankPending, rankUnavailable, rankConfirmed;
+    private int beforeHelp;
+    private bool HasRun => WorldRun.Current != WorldRun.Stage.Menu;
+    private bool InResults => page == Page.Result || page == Page.Defeat;
+    private bool ResultBoard => page == Page.Ranks && (rankPage == Page.Result || rankPage == Page.Defeat);
+    private bool CanSubmitRun => WorldRun.NetWorth > 0 && HttpLeaderboards.SupportsScoreSubmission;
+    private string Board => cityTab ? LevelSystem.CityBoardId(rankTown) : HttpLeaderboards.RichestBoard;
+    private bool CanPlay => WorldRun.Current == WorldRun.Stage.Map && selected == WorldRun.City;
 
 #if UNITY_WEBGL && !UNITY_EDITOR
     [DllImport("__Internal")] private static extern void Qdg_QueryRunNickname(string target, string callback);
 #endif
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetNavigation()
+    {
+        Progression = DifficultyProgression.GentleStart;
+        progressionLoaded = false;
+        OpenMapOnLoad = RunLeaderboardOnLoad = false;
+        CityLeaderboardOnLoad = null;
+    }
+
+    private void Start()
+    {
+        if (progressionLoaded)
+            progression = Progression;
+        else
+        {
+            Progression = progression;
+            progressionLoaded = true;
+        }
+        GameAudioSettings.ApplyListenerVolume();
+        bool lostDuel = OpenMapOnLoad && WorldRun.Current == WorldRun.Stage.Result && WorldRun.Defeated;
+        if (lostDuel && defeatTrumpet != null && GameAudioSettings.SoundEnabled && !GameAudioSettings.PlatformMuted)
+        {
+            GameAudioSettings.PlayUiSound(defeatTrumpet);
+            if (menuMusic != null)
+                menuMusic.PlayDelayed(defeatTrumpet.length);
+        }
+        else if (menuMusic != null)
+            menuMusic.Play();
+#if UNITY_EDITOR
+        if (simulateFirstLaunch)
+            TrainingSession.SimulateFirstLaunch();
+#endif
+        var input = GetComponentInChildren<InputSystemUIInputModule>();
+        if (input != null && (input.actionsAsset == null || input.point == null))
+            input.AssignDefaultActions();
+
+        mapInput = gallery.Part("Trail").gameObject.AddComponent<CanvasGroup>();
+        helpOverlay.gameObject.SetActive(false);
+        gallery.AttachFullScreen(helpOverlay.rectTransform);
+        helpOverlay.SetPaper(gallery.Art("panel_paper_944x730"), gallery.Get<Text>("Trail/Card/Play/Label").font);
+        AttachNicknameField();
+        SpaceHint.Attach(gallery, "First/Play", "Return/Play", "Trail/Card/Play", "Ranks/Play",
+            "Shop/Next", "Confirm/Resume", "Result/Play", "Defeat/Play");
+
+        gallery.BindIcon("Return/Goal", () => OpenRanks(false));
+        gallery.BindIcon("Ranks/Trophy", () => SwitchBoard(cityTab));
+        foreach (var b in gallery.GetComponentsInChildren<Button>(true))
+            b.onClick.AddListener(() => GameAudioSettings.PlayButtonClick(buttonClick));
+        gallery.Bind("Sound", () => { GameAudioSettings.ToggleSound(); gallery.UpdateSound(); });
+        gallery.Bind("First/Play", StartTraining);
+        gallery.Bind("Return/Lesson", StartTraining);
+        gallery.Bind("Return/Play", Begin);
+        gallery.Bind("Trail/Header/Menu", GoBack);
+        gallery.Bind("Trail/Header/Cash", () => OpenRanks(false));
+        gallery.Bind("Trail/Header/Shop", OpenShop);
+        gallery.Bind("Trail/Header/Help", () => StartHelp(false));
+        for (int i = 0; i <= WorldRun.LastCity; i++)
+        {
+            int index = i;
+            gallery.Bind("Trail/Route/Town" + i, () => SelectTown(index));
+        }
+        gallery.Bind("Trail/Card/CityRank", () => OpenRanks(true));
+        gallery.Bind("Trail/Card/Play", () => { if (HasRun) Play(); else Begin(); });
+        gallery.Bind("Ranks/Close", GoBack);
+        gallery.Bind("Ranks/Play", PlayFromBoard);
+        gallery.Bind("Ranks/City/Previous", () => StepRankTown(-1));
+        gallery.Bind("Ranks/City/Next", () => StepRankTown(1));
+        gallery.Bind("Ranks/Runs", () => SwitchBoard(false));
+        gallery.Bind("Ranks/Towns", () => SwitchBoard(true));
+        gallery.Bind("Shop/Back", ToMap);
+        gallery.Bind("Shop/Help", () => StartHelp(true));
+        gallery.Bind("Shop/Range", OpenRange);
+        gallery.Bind("Shop/Next", () => { WorldRun.Current = WorldRun.Stage.Map; Play(); });
+        gallery.Bind("Shop/End", () => Open(Page.Confirm));
+        foreach (var item in Products)
+        {
+            gallery.Bind(Shelf + item + "/Buy", () =>
+            {
+                WorldRun.Buy(item);
+                DrawShop();
+            });
+        }
+        gallery.Bind("Confirm/Resume", GoBack);
+        gallery.Bind("Confirm/Finish", () => { WorldRun.Finish(); ShowResults(); });
+        foreach (string view in new[] { "Result", "Defeat" })
+        {
+            gallery.BindIcon(view + "/Trophy", () => OpenRanks(false));
+            gallery.Bind(view + "/Play", () => ExitResult(true));
+            gallery.Bind(view + "/Exit", () => ExitResult(false));
+        }
+        gallery.UpdateSound();
+        gallery.Localize();
+
+        bool showMap = OpenMapOnLoad;
+        firstShopPending = showMap && WorldRun.CanReopenShop && WorldRun.SecuredCities == 1;
+        int? board = CityLeaderboardOnLoad;
+        bool openRuns = RunLeaderboardOnLoad;
+        RunLeaderboardOnLoad = false;
+        OpenMapOnLoad = false;
+        CityLeaderboardOnLoad = null;
+        selected = Mathf.Clamp(board ?? WorldRun.City, 0, WorldRun.LastCity);
+        if (showMap && WorldRun.PendingChapter != 0)
+        {
+            Open(Page.Trail);
+            ShowChapter(openRuns, board);
+            return;
+        }
+        if (showMap && WorldRun.Current == WorldRun.Stage.Result)
+        {
+            ShowResults();
+            if (openRuns)
+                OpenRanks(false);
+        }
+        else if (showMap && WorldRun.Current == WorldRun.Stage.Shop)
+            OpenShop();
+        else if (showMap && board.HasValue)
+            OpenRanks(true);
+        else if (showMap && WorldRun.Current == WorldRun.Stage.Map)
+            ToMap();
+        else
+            Open(Page.Menu);
+    }
+
     private void OnEnable()
     {
-        LeaderboardCache.BoardChanged += OnLeaderboardChanged;
-        LocalizationTables.LanguageChanged += ApplyLocalizedTexts;
+        LeaderboardCache.BoardChanged += OnBoardChanged;
+        HttpLeaderboards.RunDelivered += OnRunDelivered;
+        LocalizationTables.LanguageChanged += Localize;
     }
 
     private void OnDisable()
     {
-        LeaderboardCache.BoardChanged -= OnLeaderboardChanged;
-        LocalizationTables.LanguageChanged -= ApplyLocalizedTexts;
-        if (helpOverlay != null)
-            helpOverlay.gameObject.SetActive(false);
+        LeaderboardCache.BoardChanged -= OnBoardChanged;
+        HttpLeaderboards.RunDelivered -= OnRunDelivered;
+        LocalizationTables.LanguageChanged -= Localize;
     }
 
     private void OnApplicationFocus(bool hasFocus)
@@ -95,446 +249,698 @@ public sealed class WorldMapPreview : MonoBehaviour
             GameAudioSettings.SetPlatformMuted(!hasFocus);
     }
 
-    private void Start()
+    private void Update()
     {
-        runShopModal.SetActive(false);
-        runResultModal.SetActive(false);
-        if (helpOverlay != null)
-            helpOverlay.gameObject.SetActive(false);
-
-        if (menuMusic != null)
-            menuMusic.Play();
-
 #if UNITY_EDITOR
-        if (simulateFirstLaunch)
-            TrainingSession.SimulateFirstLaunch();
+        if (Progression != progression)
+            Progression = progression;
 #endif
-        var input = GetComponentInChildren<InputSystemUIInputModule>();
-        if (input.actionsAsset == null || input.point == null)
-            input.AssignDefaultActions();
-
-        mapPlayLabel = mapPlay.GetComponentInChildren<TextMeshProUGUI>(true);
-        modalPlayLabel = modalPlay.GetComponentInChildren<TextMeshProUGUI>(true);
-        mapPlaySprite = mapPlayIcon.sprite;
-        modalPlaySprite = modalPlayIcon.sprite;
-        for (int i = 0; i < townButtons.Length; i++)
+        if (storyRoot != null)
         {
-            int index = i;
-            townButtons[index].onClick.AddListener(() => OpenTown(index));
+            LayoutChapter();
+            if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame)
+                AdvanceChapter();
+            return;
         }
-
-        backdrop.onClick.AddListener(CloseModal);
-        close.onClick.AddListener(CloseModal);
-        leaderboardButton.onClick.AddListener(() => OpenLeaderboard(leaderboardButton, cityBoard: true, returnToTown: true));
-        totalNetWorthLeaderboard.onClick.AddListener(() => OpenLeaderboard(totalNetWorthLeaderboard));
-        balanceButton.onClick.AddListener(ReopenShop);
-        leaderboardBackdrop.onClick.AddListener(CloseLeaderboard);
-        leaderboardClose.onClick.AddListener(CloseLeaderboard);
-        mapPlay.onClick.AddListener(PlaySelectedCity);
-        modalPlay.onClick.AddListener(PlaySelectedCity);
-        startButton.onClick.AddListener(OnStartClicked);
-        trainingButton.onClick.AddListener(StartTraining);
-        backButton.onClick.AddListener(ShowMenu);
-        soundButton.onClick.AddListener(ToggleSound);
-        if (mapHelpButton != null)
-            mapHelpButton.onClick.AddListener(BeginMapHelp);
-        if (shopHelpButton != null)
-            shopHelpButton.onClick.AddListener(BeginShopHelp);
-        UpdateSoundIcon();
-        modal.gameObject.SetActive(false);
-        leaderboardModal.SetActive(false);
-
-        if (OpenMapOnLoad)
+        if (lastStoryInput == Time.frameCount)
+            return;
+        AnimateUnlock();
+        if (posterHover != null && (page != Page.Trail || helpOverlay.gameObject.activeSelf))
+            posterHover.Hide();
+        if (Keyboard.current == null || leaving || YandexGamesSdk.PlatformPaused || nickname.isFocused
+            || helpOverlay.IntroducingShop)
+            return;
+        if (Keyboard.current.spaceKey.wasPressedThisFrame)
         {
-            OpenMapOnLoad = false;
-            int? leaderboardCity = CityLeaderboardOnLoad;
-            CityLeaderboardOnLoad = null;
-            int city = WorldRun.Current is WorldRun.Stage.Shop or WorldRun.Stage.Result
-                ? WorldRun.City
-                : leaderboardCity ?? PlayerPrefs.GetInt(MainMenuController.SelectedCityPrefsKey, 0);
-            if (city >= 0 && city < townButtons.Length)
-                selected = city;
-            ShowMap();
-            if (WorldRun.Current == WorldRun.Stage.Shop)
-                ShowShop();
-            else if (WorldRun.Current == WorldRun.Stage.Result)
-                StartCoroutine(ShowRunResult());
-            else if (leaderboardCity == selected)
-                OpenLeaderboard(leaderboardButton, cityBoard: true);
+            if (helpOverlay.gameObject.activeSelf)
+                helpOverlay.ContinueToDuel();
+            else
+                ContinueFromKeyboard();
+            return;
         }
-        else
-        {
-            ShowMenu();
-        }
-
-        ApplyLocalizedTexts();
-
-        if (buttonClick != null)
-        {
-            buttonClick.LoadAudioData();
-            foreach (var button in GetComponentsInChildren<Button>(true))
-                button.onClick.AddListener(() => GameAudioSettings.PlayButtonClick(buttonClick));
-        }
+        if (!Keyboard.current.escapeKey.wasPressedThisFrame)
+            return;
+        if (helpOverlay.gameObject.activeSelf)
+            DismissHelp();
+        else if (!nickname.isFocused)
+            GoBack();
     }
 
-    private void OnStartClicked()
+    private void Localize()
     {
-        if (TrainingSession.IsFirstLaunch)
-            StartTraining();
-        else
-        {
-            WorldRun.Begin();
-            ResumeRun();
-        }
+        if (mapInput == null)
+            return;
+        gallery.Localize();
+        if (nickname.placeholder is TMP_Text label)
+            label.text = LocalizationTables.Get("nickname_placeholder");
+        Refresh();
+        helpOverlay.RefreshText();
+        if (storyRoot != null)
+            WriteChapter();
     }
 
     private void StartTraining()
     {
-        HideKeyboardHints = hideKeyboardHints;
-        MainMenuController.StartTraining(GameSceneName);
+        MainMenuController.StartTraining("GameScene");
     }
 
-    private void PlaySelectedCity()
+    private void Begin()
     {
-        HideKeyboardHints = hideKeyboardHints;
-        MainMenuController.StartCity(selected, GameSceneName);
+        WorldRun.Begin();
+        selected = 0;
+        Play();
     }
 
-    private void ShowMap()
+    private void Play()
     {
-        balanceButton.interactable = WorldRun.CanReopenShop;
-        RefreshTownAccess();
-        SelectTown(selected);
-        menuScreen.SetActive(false);
-        mapScreen.SetActive(true);
-        townButtons[selected].Select();
-    }
-
-    private void ShowMenu()
-    {
-        if (runModal != null)
-            return;
-        if (WorldRun.Current == WorldRun.Stage.Map)
+        if (CanPlay)
         {
-            ShowAbortConfirmation();
-            return;
-        }
-        mapScreen.SetActive(false);
-        menuScreen.SetActive(true);
-        startButton.Select();
-    }
-
-    private Transform OpenRunModal(GameObject root)
-    {
-        CloseRunModal();
-        runModal = root;
-        runModal.SetActive(true);
-        return root.transform.Find("Panel");
-    }
-
-    private static void SetRunText(Transform panel, string path, string value) =>
-        panel.Find(path).GetComponent<TMP_Text>().text = value;
-
-    private Button BindRunButton(Transform panel, string path, System.Action action)
-    {
-        var button = panel.Find(path).GetComponent<Button>();
-        button.onClick.RemoveAllListeners();
-        button.onClick.AddListener(() =>
-        {
-            GameAudioSettings.PlayButtonClick(buttonClick);
-            action();
-        });
-        return button;
-    }
-
-    private void SelectRunModalButton()
-    {
-        foreach (var button in runModal.GetComponentsInChildren<Button>())
-        {
-            if (!button.interactable)
-                continue;
-            button.Select();
-            break;
+            MainMenuController.StartCity(selected, "GameScene");
         }
     }
 
-    private void CloseRunModal()
+    private void PlayFromBoard()
     {
-        if (runModal == null)
+        if (!PlayFromBoardAvailable)
             return;
-        runModal.SetActive(false);
-        runModal = null;
+        if (MenuRanks)
+        {
+            if (!HasRun)
+                Begin();
+            return;
+        }
+
+        // Neither the browsed leaderboard nor the selected map pin changes progress.
+        selected = WorldRun.City;
+        Play();
     }
 
-    private void ResumeRun()
+    private void ToMap()
     {
-        CloseRunModal();
         WorldRun.Current = WorldRun.Stage.Map;
         selected = WorldRun.City;
-        ShowMap();
+        Open(Page.Trail);
     }
 
-    private void ReopenShop()
+    private void OpenRange()
     {
-        if (runModal != null || !WorldRun.CanReopenShop)
+        if (WorldRun.Current != WorldRun.Stage.Shop || leaving || YandexGamesSdk.PlatformPaused)
+            return;
+        leaving = true;
+        TrainingSession.CancelPending();
+        WorldRun.Current = WorldRun.Stage.Range;
+        UnityEngine.SceneManagement.SceneManager.LoadScene("GameScene");
+    }
+
+    private void OpenShop()
+    {
+        if (WorldRun.Current != WorldRun.Stage.Shop && !WorldRun.CanReopenShop)
             return;
         WorldRun.Current = WorldRun.Stage.Shop;
-        ShowShop();
+        selected = WorldRun.City;
+        Open(Page.Shop);
     }
 
-    private void ShowAbortConfirmation()
+    private void GoBack()
     {
-        Transform panel = OpenRunModal(runResultModal);
-        panel.Find("MiddleLine").gameObject.SetActive(false);
-        Transform confirmation = panel.Find("MiddleLineIfAbort");
-        confirmation.gameObject.SetActive(true);
-        RefreshRunResultTitle(panel);
-        SetRunText(confirmation, "FinalValue", "$" + WorldRun.NetWorth);
-        BindRunButton(confirmation, "Continue Run", ResumeRun);
-        BindRunButton(confirmation, "Exit", EndRunFromShop);
-        SelectRunModalButton();
-    }
-
-    private void ShowShop()
-    {
-        Transform panel = OpenRunModal(runShopModal);
-        BindRunButton(panel, "BottomLine/Exit", EndRunFromShop);
-        BindRunButton(panel, "BottomLine/Map", ResumeRun);
-        BindRunButton(panel, "BottomLine/NextCity", PlayNextCity);
-        RefreshShop();
-        SelectRunModalButton();
-    }
-
-    private static void RefreshShopBalance(Transform panel)
-    {
-        SetRunText(panel, "MiddleLine/BalanceText",
-            LocalizationTables.Format("shop_net_worth", WorldRun.NetWorth));
-    }
-
-    private void RefreshShop()
-    {
-        Transform panel = runShopModal.transform.Find("Panel");
-        RefreshShopBalance(panel);
-        totalBalance.text = "$" + WorldRun.NetWorth;
-
-        Transform rows = panel.Find("MiddleLine/ShopScroll/ShopItems");
-        bool hasNewGun = WorldRun.HasItem(WorldRun.Item.NewGun);
-        BindRow("Armor", WorldRun.Item.Armor, WorldRun.HasItem(WorldRun.Item.Armor), armorIcon, armorEquippedIcon);
-        BindRow("Gun1", null, !hasNewGun, wornColtIcon, wornColtEquippedIcon);
-        BindRow("Gun1Upgrade", WorldRun.Item.BaseUpgrade, WorldRun.HasItem(WorldRun.Item.BaseUpgrade),
-            wornColtUpgradeIcon, wornColtEquippedIcon);
-        BindRow("Gun2", WorldRun.Item.NewGun, hasNewGun, gunslingersColtIcon, gunslingersColtEquippedIcon);
-        BindRow("Gun2Upgrade", WorldRun.Item.NewUpgrade, WorldRun.HasItem(WorldRun.Item.NewUpgrade),
-            gunslingersColtUpgradeIcon, gunslingersColtEquippedIcon);
-
-        void BindRow(string name, WorldRun.Item? item, bool equipped, Sprite icon, Sprite equippedIcon)
+        switch (page)
         {
-            Transform row = rows.Find(name);
-            row.Find("ItemIcon").GetComponent<Image>().sprite = equipped ? equippedIcon : icon;
-            bool bought = !item.HasValue || WorldRun.HasItem(item.Value);
-            SetRunText(row, "Price", item.HasValue ? "$" + WorldRun.Price(item.Value) : "—");
-
-            var purchase = row.Find("Purchase").GetComponent<Button>();
-            purchase.image.sprite = bought ? shopBoughtIcon : shopBuyIcon;
-            purchase.interactable = item.HasValue && WorldRun.CanBuy(item.Value);
-            purchase.onClick.RemoveAllListeners();
-            if (item is WorldRun.Item product)
-            {
-                purchase.onClick.AddListener(() =>
+            case Page.Trail:
+                if (WorldRun.CanReopenShop)
+                    Open(Page.Confirm);
+                else
                 {
-                    GameAudioSettings.PlayButtonClick(buttonClick);
-                    WorldRun.Buy(product);
-                    RefreshShop();
-                });
-            }
+                    WorldRun.Current = WorldRun.Stage.Menu;
+                    Open(Page.Menu);
+                }
+                break;
+            case Page.Ranks:
+                Open(rankPage);
+                if (InResults)
+                {
+                    LayoutNickname(resumeNickname && !submitted);
+                    if (!submitted && CanSubmitRun)
+                        StartCoroutine(RequestNickname());
+                }
+                else if (rankPage == Page.Trail)
+                    Focus(rankOrigin);
+                break;
+            case Page.Shop: ToMap(); break;
+            case Page.Confirm:
+                if (WorldRun.Current == WorldRun.Stage.Shop)
+                    OpenShop();
+                else
+                    Open(Page.Trail);
+                break;
+            case Page.Defeat:
+            case Page.Result: ExitResult(false); break;
         }
     }
 
-    private void EndRunFromShop()
-    {
-        WorldRun.Finish();
-        StartCoroutine(ShowRunResult());
-    }
+    private void Focus(string path) => gallery.Get<Button>(path).Select();
 
-    private void PlayNextCity()
+    private void Open(Page next)
     {
-        ResumeRun();
-        PlaySelectedCity();
-    }
-
-    private IEnumerator ShowRunResult()
-    {
-        bool eligible = WorldRun.NetWorth > 0;
-        ShowResultModal(eligible && HttpLeaderboards.OnlineAccessAllowed);
-        if (eligible && HttpLeaderboards.SupportsScoreSubmission)
+        posterHover?.Hide();
+        page = next;
+        bool menu = page == Page.Menu;
+        bool trail = !menu && !MenuRanks && page != Page.Defeat;
+        gallery.ShowMapArt(trail, page == Page.Defeat ? WorldRun.Scenery : null);
+        gallery.Show("First", menu && TrainingSession.IsFirstLaunch);
+        gallery.Show("Return", menu && !TrainingSession.IsFirstLaunch);
+        gallery.Show("Trail", trail);
+        gallery.Show("DefeatedBy", page == Page.Defeat && WorldRun.Opponent != null);
+        gallery.Get<Image>("DefeatedBy").sprite = page == Page.Defeat ? WorldRun.Opponent : null;
+        mapInput.interactable = page == Page.Trail;
+        mapInput.blocksRaycasts = page == Page.Trail;
+        gallery.Show("Shade", !menu && page != Page.Trail);
+        LayoutNickname(false);
+        gallery.Show("Ranks/Play", PlayFromBoardAvailable);
+        gallery.Part("Ranks").anchoredPosition = new Vector2(0, PlayFromBoardAvailable ? 36.5f : -2.5f);
+        gallery.Show("Ranks", page == Page.Ranks);
+        gallery.Show("Shop", page == Page.Shop);
+        gallery.Show("Confirm", page == Page.Confirm);
+        gallery.Show("Result", page == Page.Result);
+        gallery.Show("Defeat", page == Page.Defeat);
+        Refresh();
+        Focus(page switch
         {
-            sdkNickname = null;
-#if UNITY_WEBGL && !UNITY_EDITOR
-            Qdg_QueryRunNickname(gameObject.name, nameof(OnRunNickname));
-            float deadline = Time.realtimeSinceStartup + 3f;
-            while (WorldRun.Current == WorldRun.Stage.Result && !runSubmitted &&
-                   sdkNickname == null && Time.realtimeSinceStartup < deadline)
-                yield return null;
-#endif
-            if (WorldRun.Current == WorldRun.Stage.Result && !runSubmitted && !string.IsNullOrEmpty(sdkNickname))
+            Page.Menu => TrainingSession.IsFirstLaunch ? "First/Play" : "Return/Play",
+            Page.Ranks => PlayFromBoardAvailable ? "Ranks/Play" : "Ranks/Close",
+            Page.Shop => "Shop/Next",
+            Page.Confirm => "Confirm/Resume",
+            Page.Defeat => "Defeat/Play",
+            Page.Result => "Result/Play",
+            _ => "Trail/Card/Play"
+        });
+
+        if (page == Page.Trail && firstShopPending)
+        {
+            firstShopPending = false;
+            mapInput.blocksRaycasts = false;
+            ShowStep(HelpStep.FirstShop);
+        }
+    }
+
+    private void Refresh()
+    {
+        if (page == Page.Menu)
+        {
+            string logo = LocalizationTables.IsRussian ? "Title-RU" : "Title-EN";
+            gallery.Picture("First/Title", logo);
+            gallery.Picture("Return/Title", logo);
+            gallery.Write("Return/Goal/Amount", Goal(HttpLeaderboards.RichestBoard, CityProgress.BestRun));
+            return;
+        }
+        if (page != Page.Defeat && !MenuRanks)
+            SelectTown(selected);
+
+        switch (page)
+        {
+            case Page.Ranks: DrawRanks(); break;
+            case Page.Shop: DrawShop(); break;
+            case Page.Confirm:
+                bool backToShop = WorldRun.Current == WorldRun.Stage.Shop;
+                gallery.Show("Confirm/Resume/Icon", backToShop);
+                gallery.Write("Confirm/Resume/Label", backToShop
+                    ? Copy("back_shop") : LocalizationTables.Get("continue").ToUpperInvariant());
+                gallery.Write("Confirm/Ahead", Format("ahead", WorldRun.LastCity + 1 - WorldRun.City));
+                gallery.Write("Confirm/Total", Format("after_spending", WorldRun.NetWorth));
+                gallery.Write("Confirm/Finish/Label", Format("leave_with", WorldRun.NetWorth));
+                break;
+            case Page.Result:
+            case Page.Defeat: DrawResult(); break;
+        }
+    }
+
+    private void SelectTown(int index)
+    {
+        selected = index;
+        bool shop = WorldRun.CanReopenShop || WorldRun.Current == WorldRun.Stage.Shop;
+        gallery.Show("Trail/Header/Shop", shop);
+        pulse = null;
+        gallery.Write("Trail/Header/Cash/Label", Copy(HasRun ? "cash" : "best_run"));
+        gallery.Write("Trail/Header/Cash/Amount", "$" + (HasRun ? WorldRun.NetWorth : CityProgress.BestRun));
+        int wanted = UpdateMapPoster();
+        for (int i = 0; i <= WorldRun.LastCity; i++)
+        {
+            string path = "Trail/Route/Town" + i;
+            bool secured = HasRun ? i < WorldRun.SecuredCities : CityProgress.HasClearedCity(i);
+            bool locked = HasRun ? i > WorldRun.City : !CityProgress.IsUnlocked(i);
+            bool active = i == index;
+            var town = gallery.Get<Image>(path + "/Town");
+            town.color = locked || secured ? new Color(.5f, .5f, .5f, 1f) : Color.white;
+            town.rectTransform.localScale = Vector3.one * (locked ? .8f : active ? 1.06f : 1f);
+            if (shop && i == WorldRun.City)
             {
-                SubmitRun(sdkNickname);
-                ShowResultModal(needsNickname: false);
+                pulse = town.rectTransform;
             }
+            gallery.Show(path + "/Glint", active && i != wanted);
+            string plate = path + "/Plate";
+            gallery.Picture(plate, active ? "plaque_strongteal_434x88" : "plaque_wood_434x88");
+            var plaque = gallery.Get<Image>(plate);
+            plaque.color = active ? Color.white : new Color(1f, 1f, 1f, locked ? .72f : .89f);
+            gallery.Show(plate + "/State", locked || secured);
+            gallery.Picture(plate + "/State", secured ? "icon_check_68ffcd" : "icon_lock_fff2ce");
+            var label = gallery.Get<Text>(plate + "/TownName");
+            label.text = (i + 1) + " · " + Town(i);
+            label.rectTransform.anchoredPosition = new Vector2(locked || secured ? 24 : 0, 1);
+            label.rectTransform.sizeDelta = new Vector2(gallery.Part(plate).rect.width - (locked || secured ? 98 : 44), 65);
+        }
+
+        const string card = "Trail/Card/";
+        const string stats = card + "Stats";
+        int best = CityProgress.GetBestDollars(index);
+        bool showGoal = best == 0 && index == 0 && CanPlay;
+        gallery.Picture(card + "Paper", showGoal ? "panel_paper_996x434" : "panel_paper_996x375");
+        gallery.Show(card + "Goal", showGoal);
+        gallery.SetTownArtwork(index);
+        gallery.Write(stats + "/Name", Town(index));
+        gallery.Write(stats + "/Best", best > 0 ? Format("best", best) : Copy("no_record"));
+        gallery.Stars(stats, CityProgress.GetStars(index));
+        bool done = index < WorldRun.SecuredCities;
+        gallery.Get<Button>(card + "Play").interactable = !HasRun || CanPlay;
+        gallery.Write(card + "Play/Label", !HasRun ? Copy("start_run") : CanPlay ? Copy("play") :
+            LocalizationTables.Get(done ? "secured" : "locked"));
+        gallery.Picture(card + "Play/Icon", !HasRun || CanPlay ? "icon_play_ivory" :
+            done ? "icon_check_ivory" : "icon_lock_ivory");
+    }
+
+    private void DrawShop()
+    {
+        string money = "$" + WorldRun.NetWorth;
+        gallery.Write("Shop/Cash/Amount", money);
+        gallery.Write("Trail/Header/Cash/Amount", money);
+        gallery.Write("Shop/Next/Label", Format("next", Town(WorldRun.City)));
+        foreach (var item in Products)
+        {
+            string path = Shelf + item;
+            bool bought = WorldRun.HasItem(item);
+            bool equipped = item == WorldRun.Equipped;
+            bool switchGun = bought && WorldRun.IsGun(item) && !equipped;
+            bool available = WorldRun.CanBuy(item) || switchGun;
+            var buy = gallery.Get<Button>(path + "/Buy");
+            if (WorldRun.IsGun(item))
+            {
+                // Equipped is a persistent status, including when the shop reopens.
+                var state = buy.spriteState;
+                state.disabledSprite = gallery.Art(equipped ? "button_primary_513x136" : "button_gold_265x136_disabled");
+                buy.spriteState = state;
+                buy.image.color = equipped ? new Color32(198, 242, 154, 255) : new Color32(255, 255, 255, 255);
+            }
+            buy.interactable = available;
+            gallery.Show(path + "/Buy/Badge", !available);
+            gallery.Picture(path + "/Buy/Badge", equipped ? "icon_check_ivory" :
+                bought ? "icon_check_ink" : "icon_lock_6f3a20");
+            var price = gallery.Get<Text>(path + "/Buy/Price");
+            price.color = equipped ? new Color32(255, 249, 232, 255) : new Color32(66, 34, 22, 255);
+            price.text = item == WorldRun.Item.Eagle && !bought ? Copy("win_six") :
+                equipped ? Copy("equipped") : switchGun ? Copy("equip") : bought ? Copy("owned") : "$" + WorldRun.Price(item);
+            price.rectTransform.anchoredPosition = new Vector2(available ? 0 : 26, 7);
+            price.rectTransform.sizeDelta = new Vector2(available ? 197 : 144, 73);
+        }
+        gallery.Write(Shelf + "Eagle/Benefit", Copy(WorldRun.HasItem(WorldRun.Item.Eagle)
+            ? "benefit_Eagle" : "falcon_locked"));
+        gallery.Write(Shelf + "NewUpgrade/Benefit",
+            Copy(WorldRun.HasItem(WorldRun.Item.NewGun) ? "improved_colt" : "benefit_3"));
+    }
+
+    private void OpenRanks(bool town)
+    {
+        rankPage = InResults ? page :
+            page == Page.Menu && !HasRun ? Page.Menu : Page.Trail;
+        resumeNickname = gallery.Part("Nickname").gameObject.activeSelf;
+        rankOrigin = town ? "Trail/Card/CityRank" : "Trail/Header/Cash";
+        rankTown = rankPage == Page.Menu ? CityProgress.HighestUnlockedCity : selected;
+        cityTab = town;
+        Open(Page.Ranks);
+        LeaderboardCache.Refresh(Board);
+    }
+
+    private void StepRankTown(int delta)
+    {
+        if (page != Page.Ranks || !cityTab || helpOverlay.gameObject.activeSelf)
+            return;
+        const int count = WorldRun.LastCity + 1;
+        rankTown = (rankTown + delta + count) % count;
+        SwitchBoard(true);
+    }
+
+    private void SwitchBoard(bool town)
+    {
+        cityTab = town;
+        DrawRanks();
+        LeaderboardCache.Refresh(Board);
+    }
+
+    private void OnBoardChanged(string board)
+    {
+        if (mapInput == null)
+            return;
+        if (board == HttpLeaderboards.RichestBoard && (InResults || ResultBoard))
+            ReadRunStanding();
+        if (page == Page.Ranks && board == Board)
+            DrawRanks();
+        else if (board == HttpLeaderboards.RichestBoard)
+        {
+            if (page == Page.Menu)
+                Refresh();
+            else if (InResults)
+                DrawResult();
+        }
+    }
+
+    private static string Goal(string board, int best)
+    {
+        if (LeaderboardCache.TryGet(board, out var data) && data.Ok)
+        {
+            if (data.UserRank > 0 && data.UserRank <= 3)
+                return Format("place", data.UserRank);
+            foreach (var row in data.Entries)
+            {
+                if (row.Rank == 3 && row.Score >= best)
+                    return Format("gap", row.Score + 1 - best);
+            }
+            if (data.UserRank > 0)
+                return Format("place", data.UserRank);
+        }
+        return best > 0 ? Format("best", best) : Copy("first_cash");
+    }
+
+    private void DrawRanks()
+    {
+        if (PlayFromBoardAvailable)
+            gallery.Write("Ranks/Play/Label", MenuRanks ? Copy("start_run") : Format("next", Town(WorldRun.City)));
+
+        foreach (bool towns in new[] { false, true })
+        {
+            string tab = towns ? "Ranks/Towns" : "Ranks/Runs";
+            bool current = towns == cityTab;
+            gallery.Picture(tab, current ? "plaque_strongteal_395x136" : "plaque_paper_395x136");
+            gallery.Get<Text>(tab + "/Label").color = current
+                ? new Color32(255, 249, 232, 255) : new Color32(66, 34, 22, 255);
+        }
+        gallery.Show("Ranks/Scope", !cityTab);
+        gallery.Show("Ranks/City", cityTab);
+        if (cityTab)
+        {
+            const string city = "Ranks/City";
+            gallery.Write(city + "/Name", Town(rankTown));
+            gallery.Stars(city, CityProgress.GetStars(rankTown));
+
+            // Center the name and all three star slots together in either language.
+            var label = gallery.Get<Text>(city + "/Name");
+            float width = Mathf.Min(label.preferredWidth, label.rectTransform.rect.width);
+            float step = gallery.Part(city + "/Star0").rect.width + 2f;
+            const float gap = 14f;
+            label.rectTransform.anchoredPosition = Vector2.left * ((3 * step - 2 + gap) / 2);
+            for (int i = 0; i < 3; i++)
+                gallery.Part(city + "/Star" + i).anchoredPosition =
+                    new Vector2((width + gap) / 2 + (i - 1) * step, i == 1 ? 3f : 0f);
+        }
+
+        int best = cityTab ? CityProgress.GetBestDollars(rankTown) : CityProgress.BestRun;
+        bool cached = LeaderboardCache.TryGet(Board, out var data);
+        bool hasEntries = cached && data.Ok && data.Entries.Length > 0;
+        gallery.Show("Ranks/Message", !hasEntries);
+        if (!hasEntries)
+        {
+            string key = !HttpLeaderboards.OnlineAccessAllowed || (cached && !data.Ok)
+                ? "leaderboard_unavailable" : cached ? "leaderboard_empty" : "leaderboard_loading";
+            gallery.Write("Ranks/Message", LocalizationTables.Get(key));
+        }
+
+        for (int i = 0; i < 3; i++)
+            gallery.Show("Ranks/Row" + i, false);
+        if (hasEntries)
+        {
+            foreach (var entry in data.Entries)
+            {
+                if (entry.Rank == data.UserRank)
+                    best = Mathf.Max(best, entry.Score);
+                if (entry.Rank < 1 || entry.Rank > 3)
+                    continue;
+                string row = "Ranks/Row" + (entry.Rank - 1);
+                gallery.Show(row, true);
+                gallery.Write(row + "/Rank", entry.Rank.ToString());
+                gallery.Write(row + "/Name", data.UserRank == entry.Rank
+                    ? LocalizationTables.Get("player_you") : entry.Name);
+                gallery.Write(row + "/Score", "$" + entry.Score);
+            }
+        }
+        gallery.Write("Ranks/Row3/Rank", hasEntries && data.UserRank > 0 ? data.UserRank.ToString() : "—");
+        gallery.Write("Ranks/Row3/Name", LocalizationTables.Get("player_you"));
+        gallery.Write("Ranks/Row3/Score", "$" + best);
+        gallery.Write("Ranks/Goal", Goal(Board, best));
+    }
+
+    private void AttachNicknameField()
+    {
+        var field = (RectTransform)nickname.transform;
+        field.SetParent(gallery.Part("Nickname"), false);
+        field.anchorMin = field.anchorMax = field.pivot = Vector2.one * .5f;
+        field.anchoredPosition = new Vector2(-125, 3);
+        field.sizeDelta = new Vector2(510, 86);
+        field.localScale = Vector3.one;
+        nickname.gameObject.SetActive(true);
+        nickname.textComponent.richText = false;
+        nickname.textComponent.fontSize = 39;
+        if (nickname.placeholder is TMP_Text label)
+        {
+            label.fontSize = 33;
+            label.text = LocalizationTables.Get("nickname_placeholder");
+        }
+        var submit = gallery.Bind("Nickname/Send", () => SubmitRun(PlayerIdentity.SanitizeName(nickname.text)));
+        nickname.onValueChanged.AddListener(value =>
+            submit.interactable = PlayerIdentity.SanitizeName(value).Length >= 2);
+    }
+
+    private void ShowResults()
+    {
+        submitted = false;
+        previousRunBest = WorldRun.PreviousBest;
+        previousRunRank = runRank = serverBest = 0;
+        rankConfirmed = false;
+        rankUnavailable = !HttpLeaderboards.OnlineAccessAllowed || HttpLeaderboards.Instance == null;
+        rankPending = !rankUnavailable;
+        if (LeaderboardCache.TryGet(HttpLeaderboards.RichestBoard, out var cached) && cached.Ok)
+        {
+            ReadRunStanding(snapshot: true);
+            previousRunRank = runRank;
+            previousRunBest = Mathf.Max(previousRunBest, serverBest);
+        }
+        Open(WorldRun.Defeated ? Page.Defeat : Page.Result);
+        SetNicknameVisible(false);
+        if (!CanSubmitRun)
+        {
+            if (HttpLeaderboards.OnlineAccessAllowed)
+                LeaderboardCache.Refresh(HttpLeaderboards.RichestBoard);
+            return;
+        }
+        SetNicknameVisible(!PlayerIdentity.HasNickname);
+        StartCoroutine(RequestNickname());
+    }
+
+    private void SetNicknameVisible(bool visible)
+    {
+        LayoutNickname(visible);
+        if (visible)
+        {
+            nickname.SetTextWithoutNotify(PlayerIdentity.Nickname);
+            gallery.Get<Button>("Nickname/Send").interactable = PlayerIdentity.HasNickname;
+        }
+    }
+
+    // Both result panels use a sliced background and centre-anchored children.
+    // Insert a row between the rank and Play, inheriting the panel's orientation scale.
+    private void LayoutNickname(bool visible)
+    {
+        var row = gallery.Part("Nickname");
+        var panel = visible ? gallery.Part(page.ToString()) : (RectTransform)row.parent;
+        if (visible == (row.parent != gallery.transform))
+        {
+            gallery.Show("Nickname", visible);
+            return;
+        }
+
+        var play = (RectTransform)panel.Find("Play");
+        var exit = (RectTransform)panel.Find("Exit");
+        float shift = (row.rect.height + 25f) * (visible ? .5f : -.5f);
+        panel.sizeDelta += Vector2.up * (2f * shift);
+        foreach (RectTransform child in panel)
+        {
+            if (child != row)
+                child.anchoredPosition += Vector2.up * (child == play || child == exit ? -shift : shift);
+        }
+
+        row.SetParent(visible ? panel : gallery.transform, false);
+        if (visible)
+        {
+            var rank = (RectTransform)panel.Find("Rank");
+            float top = rank.anchoredPosition.y + rank.rect.yMin;
+            float bottom = play.anchoredPosition.y + play.rect.yMax;
+            row.anchoredPosition = new Vector2(0, (top + bottom) * .5f);
+        }
+        gallery.Show("Nickname", visible);
+    }
+
+    private IEnumerator RequestNickname()
+    {
+        sdkNickname = null;
+#if UNITY_WEBGL && !UNITY_EDITOR
+        Qdg_QueryRunNickname(gameObject.name, nameof(OnRunNickname));
+        float deadline = Time.realtimeSinceStartup + 3f;
+        while (InResults && !submitted && sdkNickname == null && Time.realtimeSinceStartup < deadline)
+            yield return null;
+#endif
+        if (InResults && !submitted)
+        {
+            if (!string.IsNullOrEmpty(sdkNickname))
+                SubmitRun(sdkNickname);
+            else if (PlayerIdentity.HasNickname)
+                SubmitRun(PlayerIdentity.Nickname);
         }
         yield break;
     }
 
-    public void OnRunNickname(string nickname) => sdkNickname = PlayerIdentity.SanitizeName(nickname);
+    public void OnRunNickname(string value) => sdkNickname = PlayerIdentity.SanitizeName(value);
 
-    private static void RefreshRunResultTitle(Transform panel)
+    private void SubmitRun(string value)
     {
-        string key = panel.Find("MiddleLineIfAbort").gameObject.activeSelf
-            ? "abort_run"
-            : (WorldRun.Defeated ? "run_defeat" : "run_result");
-        SetRunText(panel, "TopLine/Title", LocalizationTables.Get(key));
-    }
-
-    private void ShowResultModal(bool needsNickname)
-    {
-        Transform panel = OpenRunModal(runResultModal);
-        Transform middle = panel.Find("MiddleLine");
-        panel.Find("MiddleLineIfAbort").gameObject.SetActive(false);
-        middle.gameObject.SetActive(true);
-        RefreshRunResultTitle(panel);
-        SetRunText(middle, "FinalValue", "$" + WorldRun.NetWorth);
-        BindRunButton(middle, "Exit", ExitResult);
-        var input = middle.Find("InputNickname").GetComponent<TMP_InputField>();
-        var submit = BindRunButton(middle, "Submit",
-            () => SubmitRunFromModal(PlayerIdentity.SanitizeName(input.text)));
-        input.gameObject.SetActive(needsNickname);
-        submit.gameObject.SetActive(needsNickname);
-        input.onValueChanged.RemoveAllListeners();
-        if (needsNickname)
-        {
-            input.text = PlayerIdentity.Nickname;
-            submit.interactable = PlayerIdentity.SanitizeName(input.text).Length >= 2;
-            input.onValueChanged.AddListener(value =>
-                submit.interactable = PlayerIdentity.SanitizeName(value).Length >= 2);
-        }
-        SelectRunModalButton();
-    }
-
-    private void SubmitRunFromModal(string nickname)
-    {
-        SubmitRun(nickname);
-        ShowResultModal(needsNickname: false);
-    }
-
-    private void SubmitRun(string nickname)
-    {
-        PlayerIdentity.Nickname = nickname;
-        runSubmitted = true;
+        if (submitted || !InResults || value.Length < 2)
+            return;
+        PlayerIdentity.Nickname = value;
+        submitted = true;
+        SetNicknameVisible(false);
         HttpLeaderboards.QueueRun(WorldRun.NetWorth);
-        HttpLeaderboards.Instance?.FlushPending();
+        if (HttpLeaderboards.HasPendingRecord(HttpLeaderboards.RichestBoard))
+        {
+            rankPending = true;
+            HttpLeaderboards.Instance?.FlushPending();
+        }
+        else
+        {
+            // A tied or lower result is not posted. Refresh it explicitly,
+            // since there will be no delivery callback for this run.
+            LeaderboardCache.Refresh(HttpLeaderboards.RichestBoard);
+        }
+        DrawResult();
     }
 
-    private void ExitResult()
+    private void ReadRunStanding(bool snapshot = false)
     {
-        if (exitingRunResult)
+        if (submitted && HttpLeaderboards.HasPendingRecord(HttpLeaderboards.RichestBoard))
+            return;
+        const string boardId = HttpLeaderboards.RichestBoard;
+        bool stale = LeaderboardCache.IsStale(boardId);
+        if (!LeaderboardCache.TryGet(boardId, out var board) || !board.Ok || (stale && !snapshot))
+        {
+            // A failed refresh must not undo a rank returned by the score POST.
+            rankUnavailable = !rankConfirmed;
+            return;
+        }
+
+        rankUnavailable = stale || !HttpLeaderboards.OnlineAccessAllowed || HttpLeaderboards.Instance == null;
+        runRank = board.UserRank;
+        foreach (var entry in board.Entries)
+            if (entry.Rank == runRank && runRank > 0)
+                serverBest = Mathf.Max(serverBest, entry.Score);
+        rankPending = !submitted && CanSubmitRun && WorldRun.NetWorth > serverBest;
+        rankConfirmed = !snapshot && !rankPending && !rankUnavailable;
+    }
+
+    private void OnRunDelivered(int score, HttpLeaderboards.ScoreResponse response)
+    {
+        if ((!InResults && !ResultBoard) || !submitted || score < WorldRun.NetWorth)
             return;
 
-        exitingRunResult = true;
+        rankPending = false;
+        rankUnavailable = response == null || !response.ok;
+        rankConfirmed = !rankUnavailable;
+        if (!rankUnavailable)
+        {
+            runRank = response.rank;
+            serverBest = response.best;
+            if (!response.accepted)
+                previousRunBest = Mathf.Max(previousRunBest, response.best);
+        }
+        if (InResults)
+            DrawResult();
+    }
+
+    private string ResultRank()
+    {
+        if (rankUnavailable)
+            return runRank > 0 ? Format("place_offline", runRank) : LocalizationTables.Get("leaderboard_unavailable");
+        if (rankPending)
+        {
+            if (runRank > 0)
+                return Format("place_pending", runRank);
+            if (CanSubmitRun && !submitted && !PlayerIdentity.HasNickname)
+                return Copy("place_name");
+            return LocalizationTables.Get("leaderboard_loading");
+        }
+        if (runRank <= 0)
+            return Copy("no_place");
+        return Format(rankConfirmed && runRank == previousRunRank ? "same_place" : "place", runRank);
+    }
+
+    private void DrawResult()
+    {
+        string view = page.ToString();
+        int best = Mathf.Max(CityProgress.BestRun, serverBest);
+        bool record = WorldRun.NetWorth > previousRunBest && WorldRun.NetWorth == best;
+        gallery.Write(view + "/Amount", "$" + WorldRun.NetWorth);
+        gallery.Write(view + "/Best", Format(record ? "run_record" : "best", best));
+        gallery.Get<Text>(view + "/Best").color = record
+            ? new Color32(10, 111, 77, 255) : new Color32(111, 58, 32, 255);
+        gallery.Write(view + "/Rank", ResultRank());
+
+        if (page == Page.Defeat)
+        {
+            string opponent = WorldRun.LostToLeader != null ? Copy(WorldRun.LostToLeader + "_gang") :
+                WorldRun.LostToGang >= 0 ? Gang(WorldRun.LostToGang) :
+                LocalizationTables.Get("enemy_" + WorldRun.OpponentId, LocalizationTables.Get("enemy"));
+            gallery.Write("Defeat/Heading", Copy(WorldRun.FalseStart ? "false_start" : "run_over"));
+            gallery.Write("Defeat/Cause", WorldRun.FalseStart ? Copy("wait_next") : Format("faster", opponent));
+            gallery.Write("Defeat/Town", Format("lost", Town(WorldRun.City)));
+            gallery.Write("Defeat/Loss", "−$" + WorldRun.LostDollars);
+            return;
+        }
+
+        bool complete = WorldRun.SecuredCities == WorldRun.LastCity + 1;
+        gallery.Picture("Result/Medal", complete ? "Victory" : "icon_warn");
+        gallery.Write("Result/Heading", Copy(complete ? "complete" : "run_over"));
+        gallery.Write("Result/Towns", complete ? Copy("total_towns") :
+            Format("secured_count", WorldRun.SecuredCities));
+    }
+
+    private void ExitResult(bool restart)
+    {
+        if (leaving || !InResults)
+            return;
+        leaving = true;
+        if (!submitted && CanSubmitRun && PlayerIdentity.HasNickname)
+            SubmitRun(PlayerIdentity.Nickname);
+
         YandexGamesSdk.ShowRunResultAd(() =>
         {
-            exitingRunResult = false;
-            CloseRunModal();
-            WorldRun.Current = WorldRun.Stage.Menu;
-            runSubmitted = false;
-            ShowMenu();
-        });
-    }
-
-    private void ToggleSound()
-    {
-        GameAudioSettings.ToggleSound();
-        UpdateSoundIcon();
-    }
-
-    private void UpdateSoundIcon()
-    {
-        soundButton.image.sprite = GameAudioSettings.SoundEnabled ? soundOn : soundOff;
-    }
-
-    private void Update()
-    {
-        if (helpOverlay != null && helpOverlay.gameObject.activeSelf)
-        {
-            if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
-                DismissHelp();
-            return;
-        }
-
-        if (runModal != null)
-        {
-            return;
-        }
-        if (Keyboard.current == null || !Keyboard.current.escapeKey.wasPressedThisFrame)
-            return;
-
-        if (leaderboardModal.activeInHierarchy)
-            CloseLeaderboard();
-        else if (modal.gameObject.activeInHierarchy)
-            CloseModal();
-        else if (mapScreen.activeInHierarchy)
-            ShowMenu();
-    }
-
-    private void BeginMapHelp()
-    {
-        if (helpOverlay == null || !mapScreen.activeInHierarchy || runModal != null ||
-            modal.gameObject.activeInHierarchy || leaderboardModal.activeInHierarchy)
-            return;
-
-        cityBeforeHelp = selected;
-        mapHelpActive = true;
-        ShowHelp(HelpStep.MapRoute, ShowCityEarningsHelp);
-    }
-
-    private void ShowCityEarningsHelp()
-    {
-        OpenTown(0);
-        ShowHelp(HelpStep.CityEarnings, ShowCityLeaderboardButtonHelp);
-    }
-
-    private void ShowCityLeaderboardButtonHelp() =>
-        ShowHelp(HelpStep.LeaderboardButton, ShowCityLeaderboardHelp);
-
-    private void ShowCityLeaderboardHelp()
-    {
-        OpenLeaderboard(leaderboardButton, cityBoard: true, returnToTown: true);
-        ShowHelp(HelpStep.CityLeaderboard, ShowCityPlayHelp);
-    }
-
-    private void ShowCityPlayHelp()
-    {
-        CloseLeaderboard();
-        // Dry Creek remains inspectable after clearing it. Play points to the current city.
-        if (!CanPlayTown(selected) && WorldRun.Current == WorldRun.Stage.Map)
-            SelectTown(WorldRun.City);
-
-        CloseModal();
-        ShowHelp(HelpStep.PlayTown, () =>
-        {
-            bool canPlay = mapPlay.IsInteractable();
-            helpOverlay.gameObject.SetActive(false);
-            mapHelpActive = false;
-            if (canPlay)
-                PlaySelectedCity();
+            leaving = false;
+            WorldRun.ClearResultArt();
+            if (restart)
+                MainMenuController.StartNewRun();
             else
-                mapHelpButton.Select();
+            {
+                WorldRun.Current = WorldRun.Stage.Menu;
+                Open(Page.Menu);
+            }
         });
     }
 
-    private void BeginShopHelp()
+    private void StartHelp(bool shop)
     {
-        if (helpOverlay != null && runModal == runShopModal)
-            ShowHelp(HelpStep.ShopBalance, DismissHelp);
+        beforeHelp = selected;
+        ShowStep(shop ? HelpStep.ShopBalance : HelpStep.MapRoute);
     }
 
     private RectTransform HelpTarget(HelpStep step, out RectTransform[] visible)
@@ -543,247 +949,108 @@ public sealed class WorldMapPreview : MonoBehaviour
         switch (step)
         {
             case HelpStep.MapRoute:
-                visible = System.Array.ConvertAll(townButtons, button => (RectTransform)button.transform);
+                var route = gallery.Part("Trail/Route");
+                visible = new RectTransform[route.childCount];
+                for (int i = 0; i < visible.Length; i++)
+                    visible[i] = (RectTransform)route.GetChild(i);
                 return visible[0];
-            case HelpStep.CityEarnings:
-                return cityEarningsPanel;
-            case HelpStep.LeaderboardButton:
-                return (RectTransform)leaderboardButton.transform;
+            case HelpStep.CityEarnings: return gallery.Part("Trail/Card/Stats");
+            case HelpStep.LeaderboardButton: return gallery.Part("Trail/Card/CityRank");
             case HelpStep.CityLeaderboard:
-                visible = new[] { cityLeaderboardPanel };
-                return (RectTransform)leaderboardClose.transform;
-            case HelpStep.PlayTown:
-                return (RectTransform)mapPlay.transform;
-            default:
-                return shopBalance;
+                visible = new[] { gallery.Part("Ranks") };
+                return gallery.Part("Ranks/Close");
+            case HelpStep.PlayTown: return gallery.Part("Trail/Card/Play");
+            case HelpStep.FirstShop: return gallery.Part("Trail/Header/Shop");
+            case HelpStep.ShopRange: return gallery.Part("Shop/Range");
+            default: return gallery.Part("Shop/Cash");
         }
     }
 
-    private void ShowHelp(HelpStep step, System.Action advance)
+    private void ShowStep(HelpStep step)
     {
-        RectTransform focus = HelpTarget(step, out RectTransform[] visible);
-        helpOverlay.Show(step, focus, visible, () =>
+        if (step == HelpStep.CityEarnings)
+            SelectTown(0);
+        if (step == HelpStep.CityLeaderboard)
+            OpenRanks(true);
+        if (step == HelpStep.PlayTown)
+        {
+            if (HasRun) ToMap(); else Open(Page.Trail);
+        }
+        var target = HelpTarget(step, out var visible);
+        helpOverlay.Show(step, target, visible, () =>
         {
             GameAudioSettings.PlayButtonClick(buttonClick);
-            advance();
+            if (step == HelpStep.FirstShop)
+            {
+                helpOverlay.gameObject.SetActive(false);
+                OpenShop();
+            }
+            else if (step == HelpStep.ShopBalance)
+                ShowStep(HelpStep.ShopRange);
+            else if (step == HelpStep.ShopRange)
+                DismissHelp();
+            else if (step == HelpStep.PlayTown)
+            {
+                helpOverlay.gameObject.SetActive(false);
+                if (HasRun) Play(); else Begin();
+            }
+            else
+                ShowStep((HelpStep)((int)step + 1));
         });
     }
-
-#if UNITY_EDITOR
-    private (GameObject view, bool active)[] helpPreviewViews;
-
-    public void PreviewHelpStep(HelpStep step, string text)
-    {
-        helpPreviewViews ??= System.Array.ConvertAll(new[]
-        {
-            menuScreen, mapScreen, modal.gameObject, leaderboardModal, runShopModal, runResultModal
-        }, view => (view, view.activeSelf));
-        menuScreen.SetActive(false);
-        mapScreen.SetActive(true);
-        modal.gameObject.SetActive(step is HelpStep.CityEarnings or HelpStep.LeaderboardButton);
-        leaderboardModal.SetActive(step == HelpStep.CityLeaderboard);
-        runShopModal.SetActive(step == HelpStep.ShopBalance);
-        runResultModal.SetActive(false);
-        RectTransform focus = HelpTarget(step, out RectTransform[] visible);
-        helpOverlay.Preview(step, focus, visible, text);
-    }
-
-    public void ClearHelpPreview()
-    {
-        if (helpPreviewViews == null)
-            return;
-
-        helpOverlay.ClearPreview();
-        foreach (var (view, active) in helpPreviewViews)
-            view.SetActive(active);
-        helpPreviewViews = null;
-    }
-#endif
 
     private void DismissHelp()
     {
         helpOverlay.gameObject.SetActive(false);
-        if (mapHelpActive)
+        if (page == Page.Shop)
         {
-            mapHelpActive = false;
-            leaderboardModal.SetActive(false);
-            modal.gameObject.SetActive(false);
-            SelectTown(cityBeforeHelp);
-            mapHelpButton.Select();
-        }
-        else
-        {
-            shopHelpButton.Select();
-        }
-    }
-
-    private void OpenTown(int index)
-    {
-        SelectTown(index);
-        modal.gameObject.SetActive(true);
-        close.Select();
-    }
-
-    private void OpenLeaderboard(Button origin, bool cityBoard = false, bool returnToTown = false)
-    {
-        leaderboardOrigin = origin;
-        returnToTownModal = returnToTown;
-        activeBoard = cityBoard ? LevelSystem.CityBoardId(selected) : HttpLeaderboards.RichestBoard;
-        ApplyLeaderboardTitle();
-
-        modal.gameObject.SetActive(false);
-        leaderboardModal.SetActive(true);
-        RenderLeaderboard();
-        LeaderboardCache.Refresh(activeBoard);
-        leaderboardClose.Select();
-    }
-
-    private void OnLeaderboardChanged(string board)
-    {
-        if (board == activeBoard && leaderboardModal.activeInHierarchy)
-            RenderLeaderboard();
-    }
-
-    private void ApplyLocalizedTexts()
-    {
-        if (mapPlayLabel == null || !LocalizationTables.IsReady)
+            Focus("Shop/Help");
             return;
-
-        SceneTextLocalizer.Apply();
-        for (int i = 0; i < townNames.Length; i++)
-            townNames[i].text = LocalizationTables.Get("city_" + LevelSystem.CityBoardId(i)).ToUpperInvariant();
-
-        SelectTown(selected);
-        if (runModal == runShopModal)
-            RefreshShopBalance(runShopModal.transform.Find("Panel"));
-        else if (runModal == runResultModal)
-            RefreshRunResultTitle(runResultModal.transform.Find("Panel"));
-        if (helpOverlay != null)
-            helpOverlay.RefreshText();
-        if (leaderboardModal.activeInHierarchy)
-        {
-            ApplyLeaderboardTitle();
-            RenderLeaderboard();
         }
+        selected = beforeHelp;
+        Open(Page.Trail);
+        Focus("Trail/Header/Help");
     }
 
-    private void ApplyLeaderboardTitle()
-    {
-        leaderboardTitle.text = activeBoard == HttpLeaderboards.RichestBoard
-            ? LocalizationTables.Get("net_worth_leaderboard", leaderboardTitle.text)
-            : townNames[selected].text;
-    }
+#if UNITY_EDITOR
+    private (GameObject view, bool active)[] savedViews;
 
-    private void RenderLeaderboard()
+    public void PreviewHelpStep(HelpStep step, string text)
     {
-        bool cached = LeaderboardCache.TryGet(activeBoard, out var page);
-        var entries = cached && page.Ok ? page.Entries : null;
-        // The Worker returns the top three and up to three entries around the player.
-        int count = Mathf.Min(6, entries?.Length ?? 0);
-        leaderboardStatus.gameObject.SetActive(count == 0);
-        if (count == 0)
+        if (savedViews == null)
         {
-            if (!HttpLeaderboards.OnlineAccessAllowed || (cached && !page.Ok))
-                leaderboardStatus.text = LocalizationTables.Get("leaderboard_unavailable");
-            else if (!cached)
-                leaderboardStatus.text = LocalizationTables.Get("leaderboard_loading");
-            else
-                leaderboardStatus.text = LocalizationTables.Get(LocalizationTables.Keys.LeaderboardEmpty);
+            var views = new[] { "First", "Return", "Trail", "Shade", "Shop", "Ranks",
+                "Ranks/City", "Ranks/Scope", "Ranks/Play" };
+            savedViews = System.Array.ConvertAll(views, key =>
+            {
+                GameObject view = gallery.Part(key).gameObject;
+                return (view, view.activeSelf);
+            });
         }
-
-        for (int i = 0; i < count; i++)
-        {
-            if (i == leaderboardRows.Count)
-                AddLeaderboardRow(i);
-
-            var row = leaderboardRows[i];
-            row[0].text = entries[i].Rank.ToString();
-            row[1].text = entries[i].Name;
-            row[2].text = "$" + entries[i].Score;
-        }
-
-        for (int i = 0; i < leaderboardRows.Count; i++)
-            foreach (var cell in leaderboardRows[i])
-                cell.gameObject.SetActive(i < count);
+        gallery.Show("First", false);
+        gallery.Show("Return", false);
+        gallery.Show("Trail", true);
+        gallery.Show("Ranks", step == HelpStep.CityLeaderboard);
+        gallery.Show("Ranks/City", step == HelpStep.CityLeaderboard);
+        gallery.Show("Ranks/Scope", false);
+        gallery.Show("Ranks/Play", false);
+        bool shop = step == HelpStep.ShopBalance || step == HelpStep.ShopRange;
+        gallery.Show("Shop", shop);
+        gallery.Show("Shade", step == HelpStep.CityLeaderboard || shop);
+        var target = HelpTarget(step, out var visible);
+        helpOverlay.Preview(step, target, visible, text);
     }
 
-    private void AddLeaderboardRow(int index)
+    public void ClearHelpPreview()
     {
-        var row = new TextMeshProUGUI[leaderboardColumns.Length];
-        for (int i = 0; i < leaderboardColumns.Length; i++)
-        {
-            var heading = leaderboardColumns[i];
-            var cell = Instantiate(heading, heading.transform.parent, false);
-            cell.name = "Leaderboard row " + (index + 1) + " column " + (i + 1);
-            cell.richText = false;
-            cell.enableAutoSizing = true;
-            cell.fontSizeMin = 12f;
-            cell.fontSizeMax = 32f;
-            cell.overflowMode = TextOverflowModes.Ellipsis;
-            cell.rectTransform.anchoredPosition = heading.rectTransform.anchoredPosition
-                                                 + Vector2.down * (70f + index * 60f);
-            row[i] = cell;
-        }
-        leaderboardRows.Add(row);
+        if (savedViews == null)
+            return;
+        helpOverlay.ClearPreview();
+        foreach (var (view, active) in savedViews)
+            view.SetActive(active);
+        savedViews = null;
     }
-
-    private void CloseLeaderboard()
-    {
-        leaderboardModal.SetActive(false);
-        modal.gameObject.SetActive(returnToTownModal);
-        if (returnToTownModal || leaderboardOrigin == totalNetWorthLeaderboard)
-            leaderboardOrigin.Select();
-        else
-            townButtons[selected].Select();
-    }
-
-    private void SelectTown(int index)
-    {
-        selected = index;
-        for (int i = 0; i < highlights.Length; i++)
-            highlights[i].enabled = i == index;
-
-        mapName.text = modalName.text = townNames[index].text;
-        mapMoney.text = modalMoney.text = "$" + CityProgress.GetBestDollars(index);
-        mapStars.sprite = modalStars.sprite = ratings[Mathf.Clamp(CityProgress.GetStars(index), 0, ratings.Length - 1)];
-        totalBalance.text = "$" + (WorldRun.Current == WorldRun.Stage.Menu ? CityProgress.BestRun : WorldRun.NetWorth);
-        portrait.sprite = townPortraits[index].sprite;
-        bool locked = !CanPlayTown(index);
-        portrait.color = townPortraits[index].color;
-        bool secured = IsTownSecured(index);
-        mapPlayLabel.text = modalPlayLabel.text =
-            LocalizationTables.Get(secured ? "secured" : (locked ? "locked" : "play"));
-        mapPlay.interactable = modalPlay.interactable = !locked;
-        mapPlayIcon.sprite = secured ? citySecuredIcon : locked ? lockedPlayIcon : mapPlaySprite;
-        modalPlayIcon.sprite = secured ? citySecuredIcon : locked ? lockedPlayIcon : modalPlaySprite;
-    }
-
-    private static bool CanPlayTown(int index) => WorldRun.Current == WorldRun.Stage.Menu
-        ? CityProgress.IsUnlocked(index)
-        : WorldRun.Current == WorldRun.Stage.Map && index == WorldRun.City;
-
-    private static bool IsTownSecured(int index) =>
-        WorldRun.Current != WorldRun.Stage.Menu && index < WorldRun.SecuredCities;
-
-    private void RefreshTownAccess()
-    {
-        for (int town = 0; town < townLocks.Length; town++)
-        {
-            bool unlocked = CanPlayTown(town);
-            bool secured = IsTownSecured(town);
-            townLocks[town].sprite = secured ? citySecuredIcon : lockedPlayIcon;
-            townLocks[town].enabled = !unlocked || secured;
-            townPortraits[town].color = unlocked || secured
-                ? Color.white
-                : new Color(LockedBrightness, LockedBrightness, LockedBrightness);
-        }
-    }
-
-    private void CloseModal()
-    {
-        modal.gameObject.SetActive(false);
-        townButtons[selected].Select();
-    }
+#endif
 }
 
 

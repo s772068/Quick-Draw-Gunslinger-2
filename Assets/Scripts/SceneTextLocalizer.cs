@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 /// <summary>
 /// Pushes Localization Tables strings onto scene labels, including texts laid out by hand.
-/// Hint D/P/F and live counters are left alone.
+/// Hint D/R/F and live counters are left alone.
 /// </summary>
 public static class SceneTextLocalizer
 {

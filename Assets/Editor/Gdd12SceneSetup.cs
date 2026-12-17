@@ -161,7 +161,7 @@ public static class Gdd12SceneSetup
         round.enemyShotSprite = null;
         level.rounds = new[] { round };
 
-        // Keep training in the levels array (optional index 3+) without breaking 0..2 cities.
+        // Keep the lesson separate from all playable towns.
         var system = levelSystem.GetComponent<LevelSystem>();
         if (system != null)
         {
@@ -386,7 +386,7 @@ public static class Gdd12SceneSetup
 
             foreach (TMP_Text label in button.GetComponentsInChildren<TMP_Text>(true))
             {
-                bool isKeyboardHint = label.name == "Hint" && (label.text is "D" or "P" or "F");
+                bool isKeyboardHint = label.name == "Hint" && (label.text is "D" or "R" or "F");
                 changed |= isKeyboardHint
                     ? SceneUiFactory.ApplyTextAutoSize(label, 72f, 160f)
                     : SceneUiFactory.ApplyTextAutoSize(label);

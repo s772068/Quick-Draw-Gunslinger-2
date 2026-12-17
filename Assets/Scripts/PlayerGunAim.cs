@@ -11,9 +11,8 @@ public class PlayerGunAim : MonoBehaviour
     [SerializeField] private RectTransform direction;
     [SerializeField] private RectTransform crossfire;
     [SerializeField] private bool aimWhenCrossfireVisible = true;
-    [Tooltip("How many correction passes per frame (BR moves when gun rotates around its pivot).")]
-    [SerializeField] private int solveIterations = 3;
 
+    private readonly Vector3[] _corners = new Vector3[4];
     private Quaternion _restLocalRotation;
     private bool _hasRest;
     private bool _aiming;
@@ -109,26 +108,21 @@ public class PlayerGunAim : MonoBehaviour
 
     private void AlignToCrossfire()
     {
-        int iterations = Mathf.Clamp(solveIterations, 1, 8);
-        for (int i = 0; i < iterations; i++)
-        {
-            Vector3[] corners = new Vector3[4];
-            direction.GetWorldCorners(corners);
-            // 0=BL, 1=TL, 2=TR, 3=BR
-            Vector3 br = corners[3];
-            Vector3 tl = corners[1];
-            Vector3 cf = crossfire.position;
+        direction.GetWorldCorners(_corners);
+        Vector2 axis = _corners[1] - _corners[3]; // BR to TL
+        Vector2 toCenter = crossfire.position - playerGun.position;
+        if (axis.sqrMagnitude < .0001f || toCenter.sqrMagnitude < .0001f)
+            return;
 
-            Vector2 axis = new Vector2(tl.x - br.x, tl.y - br.y);
-            Vector2 toTarget = new Vector2(cf.x - br.x, cf.y - br.y);
-            if (axis.sqrMagnitude < 0.0001f || toTarget.sqrMagnitude < 0.0001f)
-                return;
-
-            float delta = Vector2.SignedAngle(axis, toTarget);
-            if (Mathf.Abs(delta) < 0.01f)
-                return;
-
+        // The signed distance from the pivot to the Direction line is
+        // invariant under rotation. Solve once about that fixed pivot.
+        axis.Normalize();
+        Vector2 corner = _corners[1] - playerGun.position;
+        float offset = axis.x * corner.y - axis.y * corner.x;
+        float correction = Mathf.Asin(Mathf.Clamp(offset / toCenter.magnitude, -1f, 1f));
+        float angle = Mathf.Atan2(axis.x * toCenter.y - axis.y * toCenter.x, Vector2.Dot(axis, toCenter));
+        float delta = (angle - correction) * Mathf.Rad2Deg;
+        if (Mathf.Abs(delta) >= .01f)
             playerGun.Rotate(0f, 0f, delta, Space.World);
-        }
     }
 }

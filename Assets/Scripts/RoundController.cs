@@ -32,7 +32,6 @@ public partial class RoundController : MonoBehaviour
     [SerializeField] private RectTransform enemyBody;
     [SerializeField] private Image enemyBodyImage;
     [SerializeField] private Sprite enemyBodySprite;
-    [SerializeField] private Sprite enemyFiredSprite;
     [SerializeField] private Sprite shotFlashSprite;
     [SerializeField] private RectTransform crossfire;
     [SerializeField] private Transform crossfireStart;
@@ -46,6 +45,7 @@ public partial class RoundController : MonoBehaviour
     [SerializeField] private Sprite armorActiveSprite;
     [SerializeField] private Sprite armorInactiveSprite;
     [SerializeField] private Image aimDimOverlay;
+    [SerializeField] private Shader aimDimShader;
     [SerializeField] [Range(0f, 1f)] private float opaqueAlphaThreshold = 0.1f;
 
     [Header("HUD Panels")]
@@ -115,9 +115,9 @@ public partial class RoundController : MonoBehaviour
     [SerializeField] [Range(0f, 1f)] private float enemyMissChance = 0.25f;
 
     [Header("Aim Path")]
-    [Tooltip("Opposite Quadrants puts Second on the right and Third in the opposite quadrant. " +
-        "Legacy Quadrants excludes lower-left. Clock Face starts at 8, picks Second anywhere from 10 to 5 clockwise, " +
-        "and picks Third in a three-hour arc centered opposite Second.")]
+    [Tooltip("Controls the random waypoints used for turn heights and directions in the campaign. " +
+        "Opposite Quadrants picks opposite sectors, Legacy excludes lower-left, " +
+        "and Clock Face picks a second point near the opposite hour. The lesson uses these points directly.")]
     [SerializeField] private AimTrajectory.WaypointSelection waypointSelection = AimTrajectory.WaypointSelection.OppositeQuadrants;
 
     [Header("Aim Feel")]
@@ -138,6 +138,7 @@ public partial class RoundController : MonoBehaviour
     [SerializeField] private AudioClip sfxMissPlayer;
     [SerializeField] private AudioClip sfxMissEnemy;
     [SerializeField] private AudioClip sfxArmorHit;
+    [SerializeField] private AudioClip sfxDodge;
 
     private enum Phase
     {
@@ -147,6 +148,7 @@ public partial class RoundController : MonoBehaviour
         Drawn,
         Aimed,
         MissRecovery,
+        Impact,
         AimedAfterMiss,
         Finished
     }
@@ -196,9 +198,17 @@ public partial class RoundController : MonoBehaviour
     private static readonly Color DisabledTint = new Color(0.75f, 0.75f, 0.75f, 0.6f);
     private static readonly Color ActiveTint = Color.white;
 
+    [SerializeField] private GunDefinition twin, eagle, storm;
     private GunDefinition Gun => IsTraining
         ? (trainingGun != null ? trainingGun : gun)
-        : (gunslingersColt != null && WorldRun.HasItem(WorldRun.Item.NewGun) ? gunslingersColt : gun);
+        : (IsRange ? RangeWeapon : WorldRun.Equipped) switch
+        {
+            WorldRun.Item.Twin when twin != null => twin,
+            WorldRun.Item.Eagle when eagle != null => eagle,
+            WorldRun.Item.Storm when storm != null => storm,
+            WorldRun.Item.NewGun when gunslingersColt != null => gunslingersColt,
+            _ => gun
+        };
 
     private Vector2 bellDelayRange =>
         _activeLevel != null ? _activeLevel.bellDelayRange : new Vector2(0.8f, 1.4f);
@@ -214,6 +224,9 @@ public partial class RoundController : MonoBehaviour
 
     private void Awake()
     {
+        IsRange = WorldRun.Current == WorldRun.Stage.Range;
+        if (IsRange)
+            PrepareRange();
         Time.timeScale = YandexGamesSdk.PlatformPaused ? 0f : 1f;
         AudioListener.pause = YandexGamesSdk.PlatformPaused;
         GameAudioSettings.ApplyListenerVolume();
@@ -248,7 +261,6 @@ public partial class RoundController : MonoBehaviour
         EnsureAimDimOverlay();
         EnsurePauseMenu();
         EnsureOrientationControls();
-        EnsureSafeAreaPadding();
         EnsureGunAim();
         CollectActionButtons();
         ConfigureBells();
@@ -265,6 +277,7 @@ public partial class RoundController : MonoBehaviour
         RefreshArmorIcons();
         PreloadAudioClips();
         CaptureDuelLayout();
+        BindGallery();
         PlatformGameplay.Stop();
         EnterWaitingToStart();
     }
@@ -320,7 +333,8 @@ public partial class RoundController : MonoBehaviour
 
         foreach (var button in FindObjectsByType<Button>(FindObjectsInactive.Include))
         {
-            if (button.gameObject.scene == gameObject.scene && button.enabled && !duelButtons.Contains(button))
+            if (button.gameObject.scene == gameObject.scene && button.enabled && !duelButtons.Contains(button)
+                && !button.transform.IsChildOf(gallery.Part("Controls")))
                 button.onClick.AddListener(() => GameAudioSettings.PlayButtonClick(buttonClick));
         }
     }
@@ -328,14 +342,31 @@ public partial class RoundController : MonoBehaviour
     private void Update()
     {
 #if UNITY_EDITOR
-        if (!IsTraining && EditorRestartPressed())
+        if (!IsTraining && !IsRange && Keyboard.current != null && Keyboard.current.f6Key.wasPressedThisFrame
+            && !YandexGamesSdk.PlatformPaused && !IsEditorTextInputFocused())
+        {
+            EditorWinCity();
+            return;
+        }
+        if (!IsTraining && !IsRange && EditorRestartPressed())
         {
             EditorRestartRound();
             return;
         }
 #endif
-        if (_paused || YandexGamesSdk.PlatformPaused)
+        if (YandexGamesSdk.PlatformPaused)
             return;
+        if (_paused)
+        {
+            if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame)
+            {
+                var resume = gallery.Get<Button>(IsPanelShowing(areYouSureAbortPanel)
+                    ? "Confirm/Resume" : "Pause/Resume");
+                if (resume.isActiveAndEnabled && resume.IsInteractable())
+                    resume.onClick.Invoke();
+            }
+            return;
+        }
         HandleKeyboardInput();
     }
 
@@ -343,7 +374,7 @@ public partial class RoundController : MonoBehaviour
     private static bool EditorRestartPressed()
     {
         Keyboard kb = Keyboard.current;
-        if (kb == null || !kb.rKey.wasPressedThisFrame)
+        if (kb == null || !kb.f5Key.wasPressedThisFrame)
             return false;
         if (YandexGamesSdk.PlatformPaused)
             return false;
@@ -416,7 +447,8 @@ public partial class RoundController : MonoBehaviour
         RefreshRoundStartLabels();
         RefreshCounters();
         RefreshCompletionLeaderboard();
-        RefreshTrainingLocalizedText();
+        if (_galleryBound)
+            LocalizeDuel();
     }
 
     private static void SetButtonLabel(Button button, string key)
@@ -439,14 +471,23 @@ public partial class RoundController : MonoBehaviour
         if (kb == null)
             return;
 
+        if (IsRange && RangeKeyboard(kb))
+            return;
         if (kb.dKey.wasPressedThisFrame)
             OnDrawClicked();
-        if (kb.pKey.wasPressedThisFrame)
+        if (kb.rKey.wasPressedThisFrame)
             OnPullClicked();
         if (kb.fKey.wasPressedThisFrame)
             OnFireClicked();
+        if (UsingEcho && kb.gKey.wasPressedThisFrame)
+            QueueSide(UpperBarrel);
         if (kb.spaceKey.wasPressedThisFrame)
-            TryContinueRoundHotkey();
+        {
+            if (UsingEcho && (_phase == Phase.Aimed || _phase == Phase.AimedAfterMiss))
+                QueueSide(BothBarrels);
+            else
+                TryContinueRoundHotkey();
+        }
 #if UNITY_EDITOR
         if (kb.aKey.wasPressedThisFrame && !IsEditorTextInputFocused())
             ToggleHitboxDebug();
@@ -722,21 +763,6 @@ public partial class RoundController : MonoBehaviour
         existing.Configure(verticalControls, horizontalControls);
     }
 
-    private void EnsureSafeAreaPadding()
-    {
-        Canvas canvas = FindFirstObjectByType<Canvas>();
-        if (canvas == null)
-            return;
-
-        Transform hud = canvas.transform.Find("HUD");
-        if (hud == null)
-            return;
-
-        _safeAreaPadding = hud.GetComponent<SafeAreaPadding>();
-        if (_safeAreaPadding == null)
-            _safeAreaPadding = hud.gameObject.AddComponent<SafeAreaPadding>();
-    }
-
     private void EnsureGunAim()
     {
         if (playerGun == null)
@@ -881,7 +907,7 @@ public partial class RoundController : MonoBehaviour
 
         if (_aimDimMaterial == null)
         {
-            var shader = Shader.Find("UI/AimDimHole");
+            var shader = aimDimShader != null ? aimDimShader : Shader.Find("UI/AimDimHole");
             if (shader == null)
             {
                 Debug.LogWarning("[RoundController] Shader UI/AimDimHole not found. Aim dim hole disabled.");
@@ -898,8 +924,9 @@ public partial class RoundController : MonoBehaviour
 
     private void LateUpdate()
     {
+        FlushSides();
         ApplyDuelLayout();
-        RefreshTrainingShade();
+        RefreshDuelView();
         if (aimDimOverlay != null && aimDimOverlay.gameObject.activeInHierarchy)
             UpdateAimDimHole();
     }
@@ -944,11 +971,23 @@ public partial class RoundController : MonoBehaviour
         if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(dimRt, screenPoint, eventCam, out Vector2 localPoint))
             return;
 
-        float radius = aimDimHoleRadius;
+        float radius = AreaRadius > 0f ? AreaRadius : aimDimHoleRadius;
         if (radius <= 0.01f)
             radius = Mathf.Max(crossfire.rect.width, crossfire.rect.height) * 0.45f;
 
-        _aimDimMaterial.SetVector(HoleCenterId, new Vector4(localPoint.x, localPoint.y, 0f, 0f));
+        Vector2 lower = localPoint, upper = localPoint;
+        if (UsingEcho && _enemyLayout != null)
+        {
+            Vector2 offset = dimRt.InverseTransformVector(SightOffset(UpperBarrel));
+            lower = localPoint - offset;
+            upper = localPoint + offset;
+            if (_loadedSides == LowerBarrel)
+                upper = lower;
+            if (_loadedSides == UpperBarrel)
+                lower = upper;
+            radius = Mathf.Min(radius, 56f);
+        }
+        _aimDimMaterial.SetVector(HoleCenterId, new Vector4(lower.x, lower.y, upper.x, upper.y));
         _aimDimMaterial.SetFloat(HoleRadiusId, radius * _duelLayoutScale);
         _aimDimMaterial.SetFloat(HoleSoftnessId, Mathf.Max(0f, aimDimHoleSoftness) * _duelLayoutScale);
     }
@@ -1085,7 +1124,7 @@ public partial class RoundController : MonoBehaviour
         StopGunFxRoutine();
         HideGunFlash();
 
-        SetPanelActive(roundStartPanel, _cityRun.RoundNumber == 1 && !IsTraining);
+        SetPanelActive(roundStartPanel, false);
         SetPanelActive(roundFinishPanel, false);
         HideSeriesOverlays();
         SetPanelActive(bottomPanel, true);
@@ -1117,7 +1156,15 @@ public partial class RoundController : MonoBehaviour
         RefreshRoundStartLabels();
         RefreshHudCounters();
         RefreshMenuButtonInteractable();
+        if (!IsTraining)
+            BeginEncounter();
         CaptureRestartSnapshot();
+        _outcome = RoundOutcome.None;
+        _pulseUntil = 0;
+        _introTimeLeft = 1.15f;
+        if (IsRange)
+            StartRangeVolley();
+        LocalizeDuel();
 
         if (IsTraining)
         {
@@ -1128,7 +1175,7 @@ public partial class RoundController : MonoBehaviour
 
     private void OnStartClicked()
     {
-        if (IsTraining || _paused || YandexGamesSdk.PlatformPaused || _phase != Phase.WaitingToStart)
+        if (IsTraining || IsRange || _paused || YandexGamesSdk.PlatformPaused || _phase != Phase.WaitingToStart)
             return;
 
         // User gesture unlocks WebGL AudioContext; warm clips before the first bell.
@@ -1138,7 +1185,7 @@ public partial class RoundController : MonoBehaviour
         if (!_cityRun.Active)
         {
             int city = PlayerPrefs.GetInt(MainMenuController.SelectedCityPrefsKey, 0);
-            _cityRun.Begin(Mathf.Clamp(city, 0, 2));
+            _cityRun.Begin(Mathf.Clamp(city, 0, WorldRun.LastCity));
             ApplyRoundPresentation();
             RefreshRoundStartLabels();
         }
@@ -1184,6 +1231,12 @@ public partial class RoundController : MonoBehaviour
 
         if (_phase == Phase.WaitingForBell && !_bellFired)
         {
+            if (WorldRun.UseFeint())
+            {
+                PlaySfx(sfxDodge);
+                _feintUntil = Time.time + .68f;
+                return;
+            }
             FinishRound(RoundOutcome.FalseStart);
             return;
         }
@@ -1199,6 +1252,12 @@ public partial class RoundController : MonoBehaviour
             SetIndicatorVisual(pullButton, ActionVisualState.Active);
         }
         _phase = Phase.Drawn;
+        if (IsRange)
+        {
+            WarmUpAudio();
+            NoteBellTime();
+            PlatformGameplay.Start();
+        }
         SetVisible(playerGun, true);
         PlaySfx(Gun?.drawSound);
         LogBellToDraw();
@@ -1211,6 +1270,7 @@ public partial class RoundController : MonoBehaviour
 
         if (_phase == Phase.Drawn)
         {
+            LoadSides();
             SetActionState(_pullActions, ActionVisualState.Pressed);
             SetIndicatorVisual(pullButton, ActionVisualState.Pressed);
             if (!IsTraining)
@@ -1233,6 +1293,8 @@ public partial class RoundController : MonoBehaviour
 
         if (_phase == Phase.MissRecovery && _waitingForRepull && !_repullRequested)
         {
+            LoadSides();
+            _shotsUsed = 0;
             _repullRequested = true;
             SetActionState(_pullActions, ActionVisualState.Pressed);
             SetActionState(_fireActions, ActionVisualState.Active);
@@ -1245,13 +1307,27 @@ public partial class RoundController : MonoBehaviour
 
     private void OnFireClicked()
     {
+        if (UsingEcho)
+            QueueSide(LowerBarrel);
+        else
+            FireVolley(0);
+    }
+
+    private void FireVolley(int sides)
+    {
         if (_paused || YandexGamesSdk.PlatformPaused || TrainingBlocksAction(TrainingAllow.Fire))
             return;
 
         if (_phase != Phase.Aimed && _phase != Phase.AimedAfterMiss)
             return;
 
-        NoteCrossfireOverHitbox();
+        if (sides == 0)
+            NoteCrossfireOverHitbox();
+        else
+        {
+            SetCrossfireOnTarget(UpdateContacts(sides));
+            _loadedSides &= ~sides;
+        }
         ShowGunFlash();
         PlaySfx(Gun?.fireSound);
         PlayGunRecoil();
@@ -1260,19 +1336,25 @@ public partial class RoundController : MonoBehaviour
         NoteDebugPlayerShot();
 
         bool hit = _trainingActive || _crossfireWasOverHitbox;
+        _shotsUsed += sides == BothBarrels ? 2 : 1;
         if (hit)
         {
             LogPlayerReaction(hit: true);
             StopCrossfireRoutine();
-            StopEnemyRoutine();
-            PlaySfx(sfxEnemyDie);
-            FinishRound(RoundOutcome.Win);
+            if (IsTraining)
+            {
+                StopEnemyRoutine();
+                PlaySfx(sfxEnemyDie);
+                HitTrainingTarget();
+            }
+            else
+                ResolveEncounterHit();
             return;
         }
 
         LogPlayerReaction(hit: false);
         PlaySfx(sfxMissPlayer);
-        if (TimingDebugActive)
+        if (!IsRange && TimingDebugActive)
         {
             StopCrossfireRoutine();
             StopEnemyRoutine();
@@ -1280,7 +1362,21 @@ public partial class RoundController : MonoBehaviour
             return;
         }
 
-        BeginMissRecovery();
+        if (UsingEcho && CanFireAgain)
+        {
+            // A miss on one side must not interrupt the other sight's motion.
+            NoteCrossfireOverHitbox();
+            return;
+        }
+        if (CanFireAgain)
+        {
+            StopCrossfireRoutine();
+            _phase = Phase.Impact;
+            _repullRequested = false;
+            _crossfireRoutine = StartCoroutine(ResumeAfterMiss());
+        }
+        else
+            BeginMissRecovery();
     }
 
     private void OnMenuClicked()
@@ -1294,6 +1390,7 @@ public partial class RoundController : MonoBehaviour
     {
         GameAudioSettings.ToggleSound();
         RefreshSoundVisual();
+        gallery.UpdateSound();
     }
 
     private void OnPauseContinueClicked()
@@ -1303,6 +1400,11 @@ public partial class RoundController : MonoBehaviour
 
     private void OnPauseMapAbortClicked()
     {
+        if (IsRange)
+        {
+            LeaveRange(false);
+            return;
+        }
         if (!IsTraining && areYouSureAbortPanel != null)
         {
             SetPanelActive(pauseMenuRoot, false);
@@ -1318,7 +1420,7 @@ public partial class RoundController : MonoBehaviour
         if (!IsTraining && WorldRun.Current == WorldRun.Stage.Duel)
         {
             _cityRun.Clear();
-            WorldRun.Finish(_outcome is RoundOutcome.EnemyWin or RoundOutcome.FalseStart);
+            WorldRun.Finish();
         }
         WorldMapPreview.OpenMapOnLoad = !IsTraining;
         NotifyTrainingLeftToMenu();
@@ -1341,6 +1443,7 @@ public partial class RoundController : MonoBehaviour
         if (pauseMenuRoot != null)
             pauseMenuRoot.transform.SetAsLastSibling();
         SetPanelActive(pauseMenuRoot, true);
+        gallery.Get<Button>("Pause/Resume").Select();
 
         // Keep Sound + PauseMenu buttons usable; Menu follows duel state.
         if (soundButton != null)
@@ -1364,7 +1467,7 @@ public partial class RoundController : MonoBehaviour
             Time.timeScale = 1f;
             AudioListener.pause = false;
         }
-        if (IsDuelInProgress())
+        if (IsDuelInProgress() && (!IsRange || _phase != Phase.BellShown))
             PlatformGameplay.Start();
 
         // Re-apply action interactable states for current phase visuals.
@@ -1375,16 +1478,6 @@ public partial class RoundController : MonoBehaviour
 
     private void SetGameplayHudInteractable(bool interactable)
     {
-        if (IsTraining)
-        {
-            if (_trainingOk != null)
-                _trainingOk.interactable = interactable;
-            if (_trainingRetry != null)
-                _trainingRetry.interactable = interactable;
-            if (_trainingReady != null)
-                _trainingReady.interactable = interactable;
-        }
-
         if (!interactable)
         {
             for (int i = 0; i < _drawActions.Count; i++)
@@ -1547,6 +1640,12 @@ public partial class RoundController : MonoBehaviour
 
     private void BeginMissRecovery()
     {
+        if (IsRange || !WorldRun.MissHintShown)
+        {
+            _pulseUntil = Time.time + .52f;
+            if (!IsRange)
+                WorldRun.MissHintShown = true;
+        }
         StopCrossfireRoutine();
         _waitingForRepull = true;
         _repullRequested = false;
@@ -1602,38 +1701,129 @@ public partial class RoundController : MonoBehaviour
         return parent != null ? parent.InverseTransformPoint(world) : world;
     }
 
+    // Each character has a preferred opening slice of [X/2, X] and a
+    // different repeat rhythm. X stays with the round, including guest art.
+    private static (float start, float end, float minGap, float maxGap) Cadence(string id) => id switch
+    {
+        "bungler"    => (.76f, 1f,  .78f, 1.10f),
+        "cowboy"     => (.62f, .94f, .56f, .90f),
+        "deputy"     => (.68f, .98f, .52f, .80f),
+        "sheriff"    => (.65f, .92f, .48f, .72f),
+        "gunslinger" => (.50f, .78f, .30f, .53f),
+        "porter"     => (.52f, .86f, .46f, .74f),
+        "rancher"    => (.54f, .80f, .36f, .64f),
+        "baron"      => (.70f, 1f,  .32f, .58f),
+        _            => (.50f, 1f,  .50f, .90f)
+    };
+
     private IEnumerator EnemyShootLoop()
     {
         float delay = CurrentEnemyReactionTime();
-        // Persist the rolled delay even if the player wins before the enemy fires.
         WriteEnemyShotDelayDebug(delay);
-        yield return new WaitForSeconds(delay);
-
-        int openingMisses = _activeRound != null ? _activeRound.guaranteedOpeningMisses : 0;
-        for (int shotIndex = 0; _phase != Phase.Finished; shotIndex++)
+        float start = Time.time;
+        float dangerAt = start + delay;
+        if (IsTraining || _targets.Count == 0)
         {
-            bool enemyMissed = shotIndex < openingMisses || Random.value < enemyMissChance;
-            ShowEnemyFiredArt();
-            LogEnemyShot(enemyMissed);
-            PlaySfx(sfxEnemyShot);
-
-            bool absorbed = !enemyMissed && !IsTraining && WorldRun.TryAbsorbHit();
-            if (enemyMissed || absorbed)
+            yield return new WaitForSeconds(delay);
+            while (_phase != Phase.Finished)
             {
-                if (absorbed)
-                    RefreshArmorIcons();
-                PlaySfx(absorbed ? sfxArmorHit : sfxMissEnemy);
-                ShowEnemyMissMessage(absorbed);
-                float reshot = Random.Range(enemyReshotDelayRange.x, enemyReshotDelayRange.y);
-                if (absorbed)
-                    reshot = Mathf.Max(reshot, ArmorReshotDelay);
-                yield return new WaitForSeconds(reshot);
+                ShowEnemyFiredArt();
+                PlaySfx(sfxEnemyShot);
+                ShowEnemyMissMessage(false);
+                yield return new WaitForSeconds(Mathf.Max(.3f, Random.Range(enemyReshotDelayRange.x, enemyReshotDelayRange.y)));
+            }
+            yield break;
+        }
+
+        var opening = new List<DuelTarget>(_targets.Count);
+        foreach (var target in _targets)
+        {
+            if (target.Lives <= 0)
+                continue;
+            var rhythm = Cadence(target.Definition.enemyId);
+            // Move only the warning volley forward. Danger still starts at X.
+            target.NextShot = start + delay * .5f * Random.Range(rhythm.start, rhythm.end);
+            opening.Add(target);
+        }
+
+        // Reserve an opening slot for every living member before repeating.
+        // The last slot may reach X, where the normal miss chance takes effect.
+        const float gap = .3f;
+        opening.Sort((a, b) => a.NextShot.CompareTo(b.NextShot));
+        float earliest = start + delay * .25f;
+        for (int i = 0; i < opening.Count; ++i)
+        {
+            float latest = dangerAt - gap * (opening.Count - i - 1);
+            var target = opening[i];
+            target.NextShot = Mathf.Clamp(target.NextShot, earliest, Mathf.Max(earliest, latest));
+            earliest = target.NextShot + gap;
+        }
+
+        int first = 0;
+        float nextAllowed = start;
+        _enemyPause = 0f;
+        while (_phase != Phase.Finished)
+        {
+            // Freeze the existing schedule for the hit animation. Re-evaluate the
+            // next shooter when it ends, since even a waiting shooter can fall.
+            if (_landedShot)
+            {
+                yield return null;
+                continue;
+            }
+            while (first < opening.Count && opening[first].Lives <= 0)
+                first++;
+            DuelTarget shooter;
+            if (first < opening.Count)
+                shooter = opening[first];
+            else
+            {
+                shooter = _targets[_focus];
+                for (int i = _focus + 1; i < _targets.Count; i++)
+                    if (_targets[i].Lives > 0 && _targets[i].NextShot < shooter.NextShot)
+                        shooter = _targets[i];
+            }
+            float due = Mathf.Max(nextAllowed, shooter.NextShot);
+            float now = Time.time - _enemyPause;
+            if (now < due)
+            {
+                yield return null;
                 continue;
             }
 
-            PlaySfx(sfxPlayerHit);
-            FinishRound(RoundOutcome.EnemyWin);
-            yield break;
+            if (first < opening.Count)
+                first++;
+            bool enemyMissed = now < dangerAt || Random.value < enemyMissChance;
+            shooter.HasFired = true;
+            _lastShooter = shooter.Definition;
+            if (shooter == _targets[_focus])
+                ShowEnemyFiredArt();
+            else
+            {
+                if (_lastShooter.enemyShotSprite != null)
+                    shooter.Standby.sprite = _lastShooter.enemyShotSprite;
+                PrepareArea(shooter, shooter.Standby, false);
+                NoteCrossfireOverHitbox();
+                ShowShotFlash(shooter.Standby.rectTransform, _lastShooter);
+            }
+            LogEnemyShot(enemyMissed);
+            PlaySfx(sfxEnemyShot);
+
+            bool absorbed = !enemyMissed && WorldRun.TryAbsorbHit();
+            if (!enemyMissed && !absorbed)
+            {
+                PlaySfx(sfxPlayerHit);
+                FinishRound(RoundOutcome.EnemyWin);
+                yield break;
+            }
+            if (absorbed)
+                RefreshArmorIcons();
+            PlaySfx(absorbed ? sfxArmorHit : sfxMissEnemy);
+            ShowEnemyMissMessage(absorbed);
+            var rhythm = Cadence(_lastShooter.enemyId);
+            shooter.NextShot = now + Random.Range(rhythm.minGap, rhythm.maxGap) * RoundTimeScale;
+            // The interval applies across the whole group. Never merge two flashes.
+            nextAllowed = now + (absorbed ? Mathf.Max(gap, ArmorReshotDelay) : gap);
         }
     }
 
@@ -1652,13 +1842,13 @@ public partial class RoundController : MonoBehaviour
         if (enemyBodyImage == null)
             return;
 
-        Sprite fired = _activeShotSprite != null ? _activeShotSprite : enemyFiredSprite;
+        Sprite fired = _activeShotSprite != null ? _activeShotSprite : _enemyIdleSprite;
         if (fired != null)
             enemyBodyImage.sprite = fired;
         SyncHitMask();
         RefreshHitboxDebug();
         NoteCrossfireOverHitbox();
-        ShowShotFlash();
+        ShowShotFlash(enemyBody, FocusedOpponent);
     }
 
     private void RestoreEnemyIdleArt()
@@ -1784,7 +1974,8 @@ public partial class RoundController : MonoBehaviour
         if (_phase != Phase.Aimed && _phase != Phase.AimedAfterMiss && _phase != Phase.MissRecovery)
             return;
 
-        bool over = crossfire != null && crossfire.gameObject.activeInHierarchy && IsCrossfireOverOpaqueEnemy();
+        bool over = crossfire != null && crossfire.gameObject.activeInHierarchy &&
+            (IsTraining || _targets.Count == 0 ? IsCrossfireOverOpaqueEnemy() : UpdateContacts());
         bool changed = over != _crossfireWasOverHitbox;
         SetCrossfireOnTarget(over);
         if (!changed)
@@ -1910,7 +2101,7 @@ public partial class RoundController : MonoBehaviour
         return new[]
         {
             sfxEagle, sfxBell, Gun?.drawSound, Gun?.pullSound, Gun?.fireSound,
-            sfxEnemyShot, sfxEnemyDie, sfxPlayerHit, sfxMissPlayer, sfxMissEnemy, sfxArmorHit
+            sfxEnemyShot, sfxEnemyDie, sfxPlayerHit, sfxMissPlayer, sfxMissEnemy, sfxArmorHit, sfxDodge
         };
     }
 
@@ -2100,7 +2291,7 @@ public partial class RoundController : MonoBehaviour
             go.SetActive(visible);
     }
 
-    private void ShowShotFlash()
+    private void ShowShotFlash(RectTransform body, RoundDefinition opponent)
     {
         if (shotFlashSprite == null || enemyBody == null)
             return;
@@ -2110,7 +2301,11 @@ public partial class RoundController : MonoBehaviour
             return;
 
         _shotFlash.sprite = shotFlashSprite;
-        float size = Mathf.Max(48f, enemyBody.rect.width * 0.28f);
+        _shotFlash.rectTransform.SetParent(body, false);
+        var anchor = opponent != null ? opponent.flashPosition : Vector2.one * .5f;
+        _shotFlash.rectTransform.anchorMin = _shotFlash.rectTransform.anchorMax = anchor;
+        _shotFlash.rectTransform.anchoredPosition = Vector2.zero;
+        float size = Mathf.Max(48f, body.rect.width * 0.28f);
         _shotFlash.rectTransform.sizeDelta = new Vector2(size, size);
         _shotFlash.gameObject.SetActive(true);
         _shotFlash.transform.SetAsLastSibling();
@@ -2128,7 +2323,10 @@ public partial class RoundController : MonoBehaviour
         }
 
         if (_shotFlash != null)
+        {
             _shotFlash.gameObject.SetActive(false);
+            _shotFlash.rectTransform.SetParent(enemyBody, false);
+        }
     }
 
     private IEnumerator ShotFlashRoutine()

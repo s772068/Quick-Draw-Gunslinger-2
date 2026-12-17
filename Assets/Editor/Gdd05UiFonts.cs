@@ -91,7 +91,7 @@ public static class Gdd05UiFonts
                 continue;
             }
 
-            // Hints D/P/F and all other TMP → LiberationSans SDF
+            // Hints D/R/F and all other TMP → LiberationSans SDF
             if (tmp.font != liberation)
             {
                 tmp.font = liberation;

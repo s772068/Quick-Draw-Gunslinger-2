@@ -17,9 +17,15 @@ public partial class RoundController
 
     private readonly CityRun _cityRun = new CityRun();
     private AimTrajectory.Path _aimPath;
+    private AimTrajectory.DoublePass _sweep;
+    private Sprite _sweepPose;
     private bool _aimPathReady;
     private float _aimDistance;
     private float _aimShakeTime;
+    private int _aimFocus;
+    private Vector2 _aimFrom;
+    private float _aimBlend;
+    private float _aimBlendDuration;
     private RoundDefinition _activeRound;
     private LevelDefinition _activeLevel;
     private Image _backgroundImage;
@@ -48,8 +54,14 @@ public partial class RoundController
         EnsureLevelSystemPresent();
         CacheBackground();
 
-        int city = PlayerPrefs.GetInt(MainMenuController.SelectedCityPrefsKey, 0);
-        city = Mathf.Clamp(city, 0, 2);
+        int city = IsRange ? WorldRun.City : PlayerPrefs.GetInt(MainMenuController.SelectedCityPrefsKey, 0);
+        city = Mathf.Clamp(city, 0, WorldRun.LastCity);
+        if (WorldRun.Current == WorldRun.Stage.Menu && !TrainingSession.Pending)
+        {
+            // Opening GameScene directly in the editor skips the menu's run setup.
+            WorldRun.Begin(city);
+            WorldRun.Current = WorldRun.Stage.Duel;
+        }
         if (!_cityRun.Active)
             _cityRun.Begin(city);
 
@@ -82,10 +94,10 @@ public partial class RoundController
 
     private void ApplyRoundPresentation()
     {
-        _activeLevel = LevelSystem.Instance != null
+        _activeLevel = IsRange ? FindTrainingLevel() : LevelSystem.Instance != null
             ? LevelSystem.Instance.GetLevel(_cityRun.CityIndex)
             : null;
-        _activeRound = _activeLevel != null ? _activeLevel.GetRound(_cityRun.RoundNumber) : null;
+        _activeRound = IsRange ? _rangeTargets[0] : _activeLevel != null ? _activeLevel.GetRound(_cityRun.RoundNumber) : null;
 
         if (_activeRound != null)
         {
@@ -144,8 +156,48 @@ public partial class RoundController
     }
 
 #if UNITY_EDITOR
+    // Skip the rest of this city from any duel phase, including the pre-bell intro.
+    private void EditorWinCity()
+    {
+        if (!_cityRun.Active || _activeLevel == null || _activeLevel.rounds == null)
+            return;
+
+        if (WorldRun.Current == WorldRun.Stage.Duel)
+        {
+            // Already defeated enemies are included in CashAtStake. Count each
+            // remaining opponent once, regardless of its number of lives.
+            int remaining = 0;
+            foreach (var target in _targets)
+                if (target.Lives > 0)
+                    remaining++;
+            for (int i = _cityRun.RoundNumber; i < _activeLevel.rounds.Length; i++)
+            {
+                var round = _activeLevel.rounds[i];
+                if (round == null)
+                    continue;
+                remaining++;
+                if (round.companions != null)
+                    foreach (var companion in round.companions)
+                        if (companion != null)
+                            remaining++;
+            }
+
+            CommitCityRewards(CashAtStake + remaining * ScoreSystem.MaxBounty(_cityRun.CityIndex));
+        }
+        else if (!IsPanelShowing(levelCompletePanel))
+            return;
+
+        // Follow the same route as the victory panel's Continue button.
+        StopAllCoroutines();
+        _phase = Phase.Finished;
+        _outcome = RoundOutcome.Win;
+        OnPauseExitClicked();
+    }
+
     private void EditorRestartRound()
     {
+        if (IsPanelShowing(levelCompletePanel))
+            return;
         Time.timeScale = 1f;
         AudioListener.pause = false;
         _paused = false;
@@ -156,7 +208,7 @@ public partial class RoundController
         else if (!_cityRun.Active)
         {
             int city = PlayerPrefs.GetInt(MainMenuController.SelectedCityPrefsKey, 0);
-            _cityRun.Begin(Mathf.Clamp(city, 0, 2));
+            _cityRun.Begin(Mathf.Clamp(city, 0, WorldRun.LastCity));
         }
 
         if (_enemyMissRoutine != null)
@@ -449,10 +501,9 @@ public partial class RoundController
                   + " с от Bell");
     }
 
-    private bool CrossedMiddle(float prev, float next)
+    private bool CrossedPass(float prev, float next, float mark)
     {
         float loop = _aimPath.TotalLength;
-        float mark = _aimPath.LengthToMiddle;
         if (loop < 0.01f)
             return prev < mark && next >= mark;
 
@@ -513,6 +564,19 @@ public partial class RoundController
         return Mathf.Max(0f, Time.time - _bellTime);
     }
 
+    // Scale only the duel clocks. Keep the serialized curves, lesson, bell,
+    // interface and final town at their authored timings.
+    private float RoundTimeScale
+    {
+        get
+        {
+            if (IsTraining || WorldMapPreview.Progression == WorldMapPreview.DifficultyProgression.Original)
+                return 1f;
+            int step = _cityRun.CityIndex * 5 + _cityRun.RoundNumber - 1;
+            return Mathf.Lerp(2f, 1f, step / (5f * WorldRun.LastCity));
+        }
+    }
+
     private float RollTimeToMiddle()
     {
         float min = Mathf.Min(timeToMiddleRange.x, timeToMiddleRange.y);
@@ -525,17 +589,27 @@ public partial class RoundController
     private float CurrentEnemyReactionTime()
     {
         if (_activeRound != null)
-            return _activeRound.EnemyReactionTime;
-        return 2.2f;
+            return _activeRound.EnemyReactionTime * RoundTimeScale;
+        return 2.2f * RoundTimeScale;
+    }
+
+    private bool ColtUpgraded
+    {
+        get
+        {
+            if (IsTraining)
+                return false;
+            if (Gun == gun)
+                return IsRange ? _rangeWornUpgrade : WorldRun.HasItem(WorldRun.Item.BaseUpgrade);
+            return Gun == gunslingersColt &&
+                (IsRange ? _rangeNewUpgrade : WorldRun.HasItem(WorldRun.Item.NewUpgrade));
+        }
     }
 
     private float CurrentAimRadius()
     {
         GunDefinition activeGun = Gun;
-        WorldRun.Item upgrade = activeGun == gunslingersColt
-            ? WorldRun.Item.NewUpgrade
-            : WorldRun.Item.BaseUpgrade;
-        float scale = !IsTraining && WorldRun.HasItem(upgrade) ? 0.9f : 1f;
+        float scale = ColtUpgraded ? .9f : 1f;
         return Mathf.Max(40f, (activeGun != null ? activeGun.aimRadius : 300f) * scale);
     }
 
@@ -550,12 +624,28 @@ public partial class RoundController
             LogBellToPull();
         }
 
-        float timeToMiddle = RollTimeToMiddle();
+        // Only the first Pull of an encounter creates a path. Subsequent
+        // Pulls continue at the distance and shake phase of the last hit.
+        if (_aimPathReady)
+        {
+            ResumeAimAfterHit();
+            return;
+        }
+
+        float timeToMiddle = RollTimeToMiddle() * RoundTimeScale;
         _roundTimeToMiddle = FormatSeconds(timeToMiddle);
         if (TimingDebugActive)
             TimingDebugEvent("TimeToMiddle: " + _roundTimeToMiddle + " с");
-        _aimPath = AimTrajectory.Build(enemyBody, CurrentAimRadius(), timeToMiddle, waypointSelection);
+        if (IsTraining)
+            _aimPath = AimTrajectory.Build(enemyBody, CurrentAimRadius(), timeToMiddle, waypointSelection);
+        else
+        {
+            _sweep = new AimTrajectory.DoublePass(waypointSelection, timeToMiddle);
+            FitSweepToOpponent();
+        }
         _aimPathReady = true;
+        _aimFocus = _focus;
+        _aimBlend = 1f;
         _aimDistance = 0f;
         _aimShakeTime = Time.time;
         RefreshAimDebug();
@@ -573,6 +663,63 @@ public partial class RoundController
         _crossfireRoutine = StartCoroutine(Gdd10AimLoopRoutine());
     }
 
+    private void FitSweepToOpponent()
+    {
+        SyncHitMask();
+        _sweepPose = _hitMaskSource;
+        Vector2 middle = AimTrajectory.MiddlePointLocal(enemyBody);
+        Vector2 first = middle - Vector2.up * (enemyBody.rect.height * .18f);
+        // Avoid the notch between the two barrels on the first pass.
+        // Keep the second pass on the exposed upper silhouette.
+        if (_focus == 0 && CoverIntact)
+            first = enemyBody.rect.center + new Vector2(0, -enemyBody.rect.height * .105f);
+        first = OpaquePassPoint(first);
+        middle = OpaquePassPoint(middle);
+
+        // Preserve the elapsed movement time before the return pass, and
+        // the phase of the closing arc after it, when the sprite changes.
+        var old = _aimPath;
+        _aimPath = _sweep.Fit(enemyBody.rect, CurrentAimRadius(), first, middle);
+        if (!_aimPathReady)
+            return;
+
+        float distance = Mathf.Repeat(_aimDistance, old.TotalLength);
+        _aimDistance = distance <= old.LengthToMiddle
+            ? distance / old.LengthToMiddle * _aimPath.LengthToMiddle
+            : Mathf.Lerp(_aimPath.LengthToMiddle, _aimPath.TotalLength,
+                Mathf.InverseLerp(old.LengthToMiddle, old.TotalLength, distance));
+        RefreshAimDebug();
+    }
+
+    private void ResumeAimAfterHit()
+    {
+        if (_aimFocus != _focus)
+        {
+            // The shared enemy transform has moved. Keep the last screen
+            // position and blend into the continuing sweep on its new center.
+            _aimFocus = _focus;
+            _aimFrom = enemyBody.InverseTransformPoint(crossfire.position);
+            _aimBlend = 0f;
+            if (IsTraining)
+            {
+                _aimPath.Recenter(AimTrajectory.MiddlePointLocal(enemyBody));
+                RefreshAimDebug();
+            }
+            else
+            {
+                FitSweepToOpponent();
+                // Finish switching targets by the next crossing.
+                float next = _aimDistance < _aimPath.LengthToFirst ? _aimPath.LengthToFirst :
+                    _aimDistance < _aimPath.LengthToMiddle ? _aimPath.LengthToMiddle :
+                    _aimPath.TotalLength + _aimPath.LengthToFirst;
+                _aimBlendDuration = Mathf.Min(.28f, (next - _aimDistance) / _aimPath.Speed);
+            }
+        }
+        NoteCrossfireOverHitbox();
+        UpdateAimDimHole();
+        _crossfireRoutine = StartCoroutine(Gdd10AimLoopRoutine());
+    }
+
     private IEnumerator Gdd10AimLoopRoutine()
     {
         if (!_aimPathReady || crossfire == null)
@@ -586,13 +733,35 @@ public partial class RoundController
                 continue;
             }
 
+            if (_trainingActive && _focus > 0)
+            {
+                // The guided shot stops at the next middle without looping
+                // back through the first shot's starting point.
+                _aimBlend = Mathf.Min(1f, _aimBlend + Time.deltaTime / .85f);
+                crossfire.position = enemyBody.TransformPoint(Vector2.Lerp(_aimFrom, _aimPath.Middle,
+                    Mathf.SmoothStep(0f, 1f, _aimBlend)));
+                UpdateAimDimHole();
+                NoteCrossfireOverHitbox();
+                if (_aimBlend >= 1f)
+                {
+                    OnTrainingReachedMiddle();
+                    break;
+                }
+                yield return null;
+                continue;
+            }
+
+            if (!IsTraining && _sweepPose != _hitMaskSource)
+                FitSweepToOpponent();
+
             float prevDistance = _aimDistance;
             _aimDistance += _aimPath.Speed * Time.deltaTime;
-            _aimShakeTime += Time.deltaTime;
-            if (CrossedMiddle(prevDistance, _aimDistance))
+            _aimShakeTime += Time.deltaTime / RoundTimeScale;
+            bool atMiddle = CrossedPass(prevDistance, _aimDistance, _aimPath.LengthToMiddle);
+            if (atMiddle)
             {
                 LogMiddleCrossed();
-                if (_trainingActive && _trainingStopAtMiddle)
+                if (_trainingActive)
                 {
                     _aimDistance = _aimPath.LengthToMiddle;
                     Vector2 middleLocal = _aimPath.Middle;
@@ -609,16 +778,33 @@ public partial class RoundController
                 }
             }
 
-            Vector2 localOnEnemy = AimTrajectory.SampleAtDistance(_aimPath, _aimDistance);
+            // Present the actual opaque point for the crossing frame even
+            // when the frame step straddles it. Keep the movement clock running.
+            bool atFirst = !IsTraining && CrossedPass(prevDistance, _aimDistance, _aimPath.LengthToFirst);
+            Vector2 localOnEnemy = atMiddle ? _aimPath.Middle : atFirst ? _aimPath.First :
+                AimTrajectory.SampleAtDistance(_aimPath, _aimDistance);
 
             // Shake perpendicular to travel.
             float shake = Mathf.Sin(_aimShakeTime * crossfireShakeFrequency * Mathf.PI * 2f)
                           * crossfireShakeIntensity;
+            if (!IsTraining)
+            {
+                float dx = Mathf.Min(Mathf.Abs(localOnEnemy.x - _aimPath.First.x),
+                    Mathf.Abs(localOnEnemy.x - _aimPath.Middle.x));
+                shake *= Mathf.Clamp01(dx / 110f);
+                if (Gun == gunslingersColt && ColtUpgraded)
+                    shake *= .25f;
+            }
             Vector2 tangent = AimTrajectory.SampleAtDistance(_aimPath, _aimDistance + 4f) - localOnEnemy;
             Vector2 perp = tangent.sqrMagnitude > 0.0001f
                 ? new Vector2(-tangent.y, tangent.x).normalized
                 : Vector2.right;
             Vector2 shaken = AimTrajectory.ClampToAllowedCircle(_aimPath, localOnEnemy + perp * shake);
+            if (_aimBlend < 1f)
+            {
+                _aimBlend = atFirst || atMiddle ? 1f : Mathf.Min(1f, _aimBlend + Time.deltaTime / _aimBlendDuration);
+                shaken = Vector2.Lerp(_aimFrom, shaken, Mathf.SmoothStep(0f, 1f, _aimBlend));
+            }
 
             Vector3 world = enemyBody != null ? enemyBody.TransformPoint(shaken) : (Vector3)shaken;
             crossfire.position = world;
@@ -633,111 +819,55 @@ public partial class RoundController
 
     private void PresentRoundWinGdd10()
     {
-        float fact = FactTimeFromBell();
-        _cityRun.RegisterWin(fact);
+        _cityRun.RegisterWin(_winningTime, _encounterDollars);
+        _encounterDollars = 0;
         RefreshHudCounters();
-
-        bool final = _cityRun.IsFinalRound;
-        SetChildActive(roundWinPanel, "NextEnemyLine", !final);
-        SetChildActive(roundWinPanel, "SecuredLine", final);
-        SetChildActive(roundWinPanel, "ControlBtns/ContinueBtn", !final);
-        SetChildActive(roundWinPanel, "ControlBtns/CollectBtn", final);
-        SetChildActive(roundWinPanel, "Next", !final);
-        if (!final)
+        if (_cityRun.IsFinalRound)
         {
-            int nextNumber = _cityRun.RoundNumber + 1;
-            var next = _activeLevel?.GetRound(nextNumber);
-            string nextName = next != null ? next.LocalizedEnemyName : LocalizationTables.Get("enemy");
-            SetChildText(roundWinPanel, "NextEnemyLine/EnemyName", $"{nextName} ({nextNumber} / 5)");
+            CommitCityClearAndShowLevelComplete();
+            return;
         }
 
-        string defeated = _activeRound != null ? _activeRound.LocalizedEnemyName : LocalizationTables.Get("enemy");
-        SetChildText(roundWinPanel, "TitleLine/WinLoseTitle", LocalizationTables.Format("enemy_defeated", defeated));
-        SetChildText(roundWinPanel, "ResultRoundLine/Text", LocalizationTables.Format("bounty_for", defeated));
-        SetChildText(roundWinPanel, "ResultRoundLine/Value", "$" + _cityRun.LastRoundDollars);
-
         SetPanelActive(roundWinPanel, true);
-        if (roundWinPanel != null)
-            roundWinPanel.transform.SetAsLastSibling();
-
-        SetChildText(roundWinPanel, "Title", LocalizationTables.Get(LocalizationTables.Keys.Win));
-        SetChildText(roundWinPanel, "RoundDollars", "$" + _cityRun.LastRoundDollars);
-        SetChildText(roundWinPanel, "RunDollars", "$" + _cityRun.RunDollars);
-        SetChildText(roundWinPanel, "StarsLine/ResultText/Value", "$" + _cityRun.RunDollars);
-        string factTime = LocalizationTables.Format("seconds_short", _cityRun.LastFactTime.ToString("0.00", CultureInfo.InvariantCulture));
-        SetChildText(roundWinPanel, "FactTime", factTime);
-        SetChildText(roundWinPanel, "TimeLine/ResultText", factTime);
-        SceneTextLocalizer.Apply();
-        RefreshMenuButtonInteractable();
+        gallery.Get<Button>("Win/Next").Select();
+        LocalizeDuel();
     }
 
     private void PresentRoundLoseGdd10()
     {
-        string enemy = _activeRound != null ? _activeRound.LocalizedEnemyName : LocalizationTables.Get("enemy");
-        SetChildText(roundLosePanel, "TitleLine/WinLoseTitle", LocalizationTables.Format("enemy_defeated_you", enemy));
-        SetChildText(roundLosePanel, "StarsLine/ResultText", LocalizationTables.Format("you_lost", _cityRun.RunDollars));
-        SetChildActive(roundLosePanel, "ControlBtns/RetryBtn", WorldRun.Current != WorldRun.Stage.Duel);
-        SetChildActive(roundLosePanel, "Retry", WorldRun.Current != WorldRun.Stage.Duel);
+        WorldRun.Lose(CashAtStake, _outcome == RoundOutcome.FalseStart,
+            _lastShooter ?? FocusedOpponent, _backgroundImage != null ? _backgroundImage.sprite : null);
+        if (_activeRound != null && _activeRound.gangLeader)
+            WorldRun.LostToLeader = _activeRound.enemyId;
+        else if (_targets.Count > 1)
+            WorldRun.LostToGang = GangId(_cityRun.RoundNumber);
         _cityRun.Clear();
-        SetPanelActive(roundLosePanel, true);
-        if (roundLosePanel != null)
-            roundLosePanel.transform.SetAsLastSibling();
-        SetChildText(roundLosePanel, "Title", LocalizationTables.Get(LocalizationTables.Keys.Lose));
-        SceneTextLocalizer.Apply();
-        RefreshMenuButtonInteractable();
+        OnPauseExitClicked();
     }
 
     private void CommitCityClearAndShowLevelComplete()
     {
-        if (_paused || YandexGamesSdk.PlatformPaused || !_cityRun.IsFinalRound ||
-            roundWinPanel == null || !roundWinPanel.activeInHierarchy)
+        // Commit before showing frame 18. The button below only changes scenes.
+        if (!_cityRun.IsFinalRound || WorldRun.Current != WorldRun.Stage.Duel)
             return;
-
+        CommitCityRewards(_cityRun.RunDollars);
         SetPanelActive(roundWinPanel, false);
-        int stars = _activeLevel != null
-            ? _activeLevel.StarsForTotal(_cityRun.RunDollars)
-            : (ScoreSystem.Instance != null ? ScoreSystem.Instance.StarsForTotal(_cityRun.RunDollars) : 0);
-        float best = _cityRun.BestFactTime < float.MaxValue ? _cityRun.BestFactTime : _cityRun.LastFactTime;
-        bool isNew = _cityRun.RunDollars > CityProgress.GetBestDollars(_cityRun.CityIndex);
-        CityProgress.CommitCityClear(_cityRun.CityIndex, _cityRun.RunDollars, stars, best);
-
-        if (WorldRun.Current == WorldRun.Stage.Duel)
-        {
-            WorldRun.CompleteCity(_cityRun.RunDollars);
-            OnPauseExitClicked();
-            return;
-        }
-
         SetPanelActive(levelCompletePanel, true);
-        if (levelCompletePanel != null)
-            levelCompletePanel.transform.SetAsLastSibling();
+        gallery.Get<Button>("Bank/Next").Select();
+        LocalizeDuel();
+    }
 
-        string city = _activeLevel != null ? _activeLevel.LocalizedName : LocalizationTables.Get("city");
-        SetChildText(levelCompletePanel, "CityName", city);
-        SetChildText(levelCompletePanel, "TitleLine/CityNameComplete", LocalizationTables.Format("city_complete", city));
-        SetChildText(levelCompletePanel, "TotalDollars", "$" + _cityRun.RunDollars);
-        SetChildText(levelCompletePanel, "StarsLine/ResultText/Value", "$" + _cityRun.RunDollars);
-        SetChildText(levelCompletePanel, "EarningsLine/Value", "$" + _cityRun.RunDollars);
-        Image starsIcon = levelCompletePanel?.transform.Find("StarsLine/StarsIcon")?.GetComponent<Image>();
-        if (starsIcon != null && cityResultStars != null && stars < cityResultStars.Length)
-            starsIcon.sprite = cityResultStars[stars];
-        int bestStored = CityProgress.GetBestDollars(_cityRun.CityIndex);
-        SetChildText(levelCompletePanel, "RecordLabel",
-            isNew ? LocalizationTables.Get("new_record") : LocalizationTables.Format("best_amount", bestStored));
-
-        bool needNick = HttpLeaderboards.SupportsScoreSubmission && !PlayerIdentity.HasNickname;
-        PrepareNicknameUi(needNick);
-        ShowCompletionLeaderboard();
-
-        bool nextOpen = CityProgress.IsUnlocked(_cityRun.CityIndex + 1);
-        SetChildActive(levelCompletePanel, "ControlBtns/ToNextBtn", nextOpen);
-        SetChildActive(levelCompletePanel, "NextCity", nextOpen);
-
-        if (HttpLeaderboards.SupportsScoreSubmission && !needNick)
+    private void CommitCityRewards(int earned)
+    {
+        int city = _cityRun.CityIndex;
+        _cityStars = _activeLevel != null ? _activeLevel.StarsForTotal(earned)
+            : (ScoreSystem.Instance != null ? ScoreSystem.Instance.StarsForTotal(earned) : 0);
+        _newCityBest = earned > CityProgress.GetBestDollars(city);
+        CityProgress.CommitCityClear(city, earned, _cityStars, _cityRun.BestFactTime);
+        WorldRun.CompleteCity(earned);
+        PlayerPrefs.Save();
+        if (HttpLeaderboards.SupportsScoreSubmission && PlayerIdentity.HasNickname)
             HttpLeaderboards.Instance?.FlushPending();
-
-        SceneTextLocalizer.Apply();
-        RefreshMenuButtonInteractable();
     }
 
     private string _completionBoard;
@@ -824,7 +954,6 @@ public partial class RoundController
         _cityRun.AdvanceRound();
         SetPanelActive(roundWinPanel, false);
         EnterWaitingToStart();
-        OnStartClicked();
     }
 
     private void OnRetryCityGdd10()

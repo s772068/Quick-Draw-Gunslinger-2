@@ -12,7 +12,7 @@ public partial class RoundController
     private const float EnemyMissAnimDuration = 0.7f;
     private const float ArmorMessageDuration = 1.1f;
     private const float ArmorReshotDelay = 1.25f;
-    private const float EnemyMissRisePx = 100f;
+    private const float EnemyMissRisePx = 36f;
 
     private static int _roundsSinceLastAd;
 
@@ -47,6 +47,12 @@ public partial class RoundController
                 _enemyMissGroup = miss.gameObject.AddComponent<CanvasGroup>();
 
             _enemyMissLabel = miss.GetComponentInChildren<TMP_Text>(true);
+            if (_enemyMissLabel != null)
+            {
+                _enemyMissLabel.enableAutoSizing = true;
+                _enemyMissLabel.fontSizeMin = 29;
+                _enemyMissLabel.fontSizeMax = 42;
+            }
             _enemyMissRoot.SetActive(false);
         }
 
@@ -101,7 +107,7 @@ public partial class RoundController
 
     private bool ShouldOpenPauseMenuOnPlatformPause()
     {
-        if (_paused)
+        if (_paused || _lessonComplete)
             return false;
         // GDD 0.8: while RoundStart / RoundFinish / etc. are up, game is already stopped.
         if (IsModalOverlayOpen())
@@ -141,7 +147,7 @@ public partial class RoundController
             if (_enemyMissRect != null)
                 _enemyMissRect.anchoredPosition = _enemyMissHomePos + Vector2.up * (EnemyMissRisePx * t);
             if (_enemyMissGroup != null)
-                _enemyMissGroup.alpha = 1f - t;
+                _enemyMissGroup.alpha = 1f - Mathf.InverseLerp(.48f, 1f, t);
             yield return null;
         }
 
@@ -222,7 +228,7 @@ public partial class RoundController
 
     private void StyleKeyboardHints()
     {
-        bool show = !Application.isMobilePlatform && !WorldMapPreview.HideKeyboardHints;
+        bool show = !YandexGamesSdk.IsMobileDevice;
         for (int i = 0; i < _hintObjects.Count; i++)
         {
             if (_hintObjects[i] != null)
